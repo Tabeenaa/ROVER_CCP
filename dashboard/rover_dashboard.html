@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROVER CCP — Autonomous Swarm Command Centre & APF Physics Simulation</title>
+<meta name="description" content="Professional Autonomous Multi-Robot Swarm Command Centre for ROVER CCP. Features shared-arena Artificial Potential Field navigation, dynamic collision avoidance, 16-beam planar LiDAR raycasting, 60 FPS continuous sub-cell rendering, and live MQTT integration for physical ESP32 and digital twins.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.3.4/mqtt.min.js"></script>
+
+<style>
+/* ═══════════════════════════════════════════════════════
+   PROFESSIONAL LIGHT & DARK DESIGN SYSTEM (DEFAULT: LIGHT)
+═══════════════════════════════════════════════════════ */
+:root, [data-theme="light"] {
+  --bg-base:       #f8fafc;
+  --bg-surface:    #ffffff;
+  --bg-card:       #ffffff;
+  --bg-card-hover: #f1f5f9;
+  --bg-header:     #ffffff;
+  --border:        #e2e8f0;
+  --border-bright: #cbd5e1;
+
+  --r1: #4f46e5;   /* rover1 — Vibrant Indigo (Physical ESP32 Rover) */
+  --r2: #d97706;   /* rover2 — Deep Amber (Digital Twin A) */
+  --r3: #059669;   /* rover3 — Rich Emerald (Digital Twin B) */
+
+  --ok:   #10b981;
+  --warn: #f59e0b;
+  --err:  #ef4444;
+  --info: #0284c7;
+
+  --text:       #0f172a;
+  --text-muted: #64748b;
+  --text-dim:   #94a3b8;
+
+  --canvas-bg:    #f8fafc;
+  --grid-line:    #e2e8f0;
+  --border-wall:  #94a3b8;
+  --chassis-fill: #ffffff;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow:    0 4px 20px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+}
+
+[data-theme="dark"] {
+  --bg-base:       #030712;
+  --bg-surface:    #0b0f19;
+  --bg-card:       #111827;
+  --bg-card-hover: #1f2937;
+  --bg-header:     #090d16;
+  --border:        rgba(255,255,255,0.08);
+  --border-bright: rgba(255,255,255,0.18);
+
+  --r1: #6366f1;
+  --r2: #f59e0b;
+  --r3: #10b981;
+
+  --ok:   #10b981;
+  --warn: #f59e0b;
+  --err:  #ef4444;
+  --info: #38bdf8;
+
+  --text:       #f9fafb;
+  --text-muted: #9ca3af;
+  --text-dim:   #4b5563;
+
+  --canvas-bg:    #040813;
+  --grid-line:    rgba(255,255,255,0.035);
+  --border-wall:  rgba(255,255,255,0.18);
+  --chassis-fill: #1e293b;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow:    0 8px 32px rgba(0,0,0,0.6);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg-base);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* ═══════════════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════════════ */
+header {
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+  z-index: 20;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-badge {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--r1), var(--r2) 50%, var(--r3));
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+}
+
+.header-titles {
+  display: flex;
+  flex-direction: column;
+}
+
+.header-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.header-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1px;
+}
+
+.tag-sim {
+  background: rgba(2, 132, 199, 0.1);
+  color: var(--info);
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid rgba(2, 132, 199, 0.2);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+.theme-toggle-btn:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-bright);
+}
+
+.conn-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.conn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: all 0.3s;
+}
+
+.conn-pill.connected {
+  border-color: rgba(16,185,129,0.3);
+  background: rgba(16,185,129,0.06);
+  color: var(--ok);
+}
+.conn-pill.connected .conn-dot {
+  background: var(--ok);
+  box-shadow: 0 0 8px var(--ok);
+}
+
+.clock-display {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  min-width: 68px;
+  text-align: right;
+}
+
+/* ═══════════════════════════════════════════════════════
+   MAIN LAYOUT
+═══════════════════════════════════════════════════════ */
+.main-layout {
+  display: flex;
+  flex: 1;
+  height: calc(100vh - 62px);
+  overflow: hidden;
+}
+
+/* ─── LEFT: Shared 2D Arena Canvas ─── */
+.panel-map {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  background: var(--bg-base);
+  min-width: 0;
+  position: relative;
+}
+
+.panel-header-bar {
+  height: 42px;
+  padding: 0 18px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.map-legends {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.legend-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+}
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.map-canvas-wrap {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+#physics-canvas {
+  background: var(--canvas-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  display: block;
+}
+
+/* ─── RIGHT: Telemetry Cards & Diagnostics ─── */
+.panel-sidebar {
+  width: 480px;
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.cards-container {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  max-height: 56%;
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: thin;
+}
+
+/* ─── ROVER CARD DESIGN ─── */
+.rover-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.rover-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 4px;
+  background: var(--card-color);
+  opacity: 0.7;
+}
+
+.rover-card.live::before {
+  opacity: 1;
+  box-shadow: 0 0 10px var(--card-color);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rover-indicator-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--card-color);
+  opacity: 0.8;
+}
+.rover-card.live .rover-indicator-dot {
+  opacity: 1;
+  box-shadow: 0 0 8px var(--card-color);
+  animation: pulse-dot 2s infinite ease-in-out;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.8; }
+}
+
+.rover-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.rover-badge-type {
+  font-size: 9.5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--bg-base);
+  color: var(--text-muted);
+  font-weight: 600;
+  border: 1px solid var(--border);
+}
+
+.status-pill {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--bg-base);
+  color: var(--text-dim);
+}
+
+.status-pill.NAVIGATING    { background: rgba(16,185,129,0.1); color: #047857; border: 1px solid rgba(16,185,129,0.25); }
+.status-pill.AVOIDING_PEER { background: rgba(2,132,199,0.1); color: #0369a1; border: 1px solid rgba(2,132,199,0.3); }
+.status-pill.AVOIDING_WALL { background: rgba(245,158,11,0.1); color: #b45309; border: 1px solid rgba(245,158,11,0.3); }
+.status-pill.RECOVERING    { background: rgba(249,115,22,0.1); color: #c2410c; border: 1px solid rgba(249,115,22,0.3); }
+.status-pill.OFFLINE       { background: var(--bg-base); color: var(--text-dim); }
+
+.card-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 12px;
+  font-size: 11px;
+}
+
+.metric-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.metric-cell label {
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+
+.metric-cell span {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.battery-row {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bat-bar-wrap {
+  flex: 1;
+  height: 6px;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.bat-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 3px;
+  transition: width 0.4s ease, background 0.4s;
+}
+
+.bat-text {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  min-width: 44px;
+  text-align: right;
+}
+
+/* ESP32 Awaiting Panel */
+.esp32-awaiting {
+  padding: 10px 12px;
+  background: rgba(79, 70, 229, 0.05);
+  border: 1px dashed rgba(79, 70, 229, 0.3);
+  border-radius: 8px;
+  font-size: 11px;
+  color: #4338ca;
+  line-height: 1.45;
+  margin-top: 6px;
+}
+.esp32-awaiting code {
+  color: #4f46e5;
+  font-family: var(--mono);
+  background: rgba(79, 70, 229, 0.1);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+/* ─── SWARM STATISTICS ─── */
+.swarm-stats-panel {
+  padding: 12px 14px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.stats-panel-title {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 6px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-value {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.stat-lbl {
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-top: 3px;
+  letter-spacing: 0.04em;
+}
+
+/* ─── EVENT & DIAGNOSTICS LOG ─── */
+.event-log-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg-surface);
+}
+
+.event-log-header {
+  padding: 8px 14px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+}
+
+#event-log-feed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.log-entry-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--bg-base);
+  border-left: 3px solid transparent;
+  box-shadow: var(--shadow-sm);
+}
+
+.log-entry-item.ev-AVOIDING_PEER { border-left-color: var(--info); background: rgba(2, 132, 199, 0.06); }
+.log-entry-item.ev-AVOIDING_WALL { border-left-color: var(--warn); background: rgba(245, 158, 11, 0.06); }
+
+.log-time { color: var(--text-muted); font-size: 9.5px; }
+.log-rover-tag { font-weight: 700; }
+.log-msg { color: var(--text); flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════════════════ -->
+<header>
+  <div class="header-left">
+    <div class="logo-badge">🛰️</div>
+    <div class="header-titles">
+      <div class="header-title">ROVER CCP — Autonomous Swarm Command Centre</div>
+      <div class="header-sub">
+        <span>Shared-Arena Artificial Potential Fields (APF)</span>
+        <span class="tag-sim">16-Beam LiDAR Simulation</span>
+        <span>• Mosquitto MQTT ws://localhost:9001</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <button class="theme-toggle-btn" id="theme-btn" onclick="toggleTheme()">
+      <span id="theme-icon">🌙</span> <span id="theme-text">Dark View</span>
+    </button>
+    <div class="conn-pill" id="mqtt-pill">
+      <div class="conn-dot"></div>
+      <span id="mqtt-status-text">Connecting to ws://localhost:9001…</span>
+    </div>
+    <div class="clock-display" id="system-clock">--:--:--</div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════
+     MAIN LAYOUT
+═══════════════════════════════════════════════════════ -->
+<div class="main-layout">
+
+  <!-- ─── LEFT: Shared 2D Arena Canvas ─── -->
+  <div class="panel-map">
+    <div class="panel-header-bar">
+      <span>🌐 Shared Exploration Arena (72m × 48m · Decentralized APF Avoidance)</span>
+      <div class="map-legends">
+        <div class="legend-badge"><div class="legend-dot" style="background:var(--r1)"></div> rover1 (Physical ESP32)</div>
+        <div class="legend-badge"><div class="legend-dot" style="background:var(--r2)"></div> rover2 (Twin A · Priority 2)</div>
+        <div class="legend-badge"><div class="legend-dot" style="background:var(--r3)"></div> rover3 (Twin B · Priority 3)</div>
+      </div>
+    </div>
+
+    <div class="map-canvas-wrap">
+      <canvas id="physics-canvas"></canvas>
+    </div>
+  </div>
+
+  <!-- ─── RIGHT: Telemetry Cards & Diagnostics ─── -->
+  <div class="panel-sidebar">
+
+    <!-- Rover Cards Container -->
+    <div class="cards-container">
+
+      <!-- rover1: Physical ESP32 Hardware -->
+      <div class="rover-card" id="card-rover1" style="--card-color: var(--r1);">
+        <div class="card-top">
+          <div class="card-title-group">
+            <div class="rover-indicator-dot"></div>
+            <div class="rover-name">rover1</div>
+            <div class="rover-badge-type">Physical Hardware · ESP32</div>
+          </div>
+          <div class="status-pill OFFLINE" id="pill-rover1">AWAITING HW</div>
+        </div>
+
+        <div id="body-rover1" style="display:none;">
+          <div class="card-metrics-grid">
+            <div class="metric-cell"><label>Position (X, Y)</label><span id="r1-pos">—</span></div>
+            <div class="metric-cell"><label>Active Goal</label><span id="r1-goal">—</span></div>
+            <div class="metric-cell"><label>Linear Speed</label><span id="r1-speed">—</span></div>
+            <div class="metric-cell"><label>Heading</label><span id="r1-hdg">—</span></div>
+            <div class="metric-cell"><label>Sonar / Obstacle</label><span id="r1-lidar">—</span></div>
+            <div class="metric-cell"><label>Last Telemetry</label><span id="r1-ts">—</span></div>
+          </div>
+          <div class="battery-row">
+            <label style="font-size:9px; color:var(--text-muted); text-transform:uppercase;">Battery</label>
+            <div class="bat-bar-wrap"><div class="bat-fill" id="r1-bat-fill"></div></div>
+            <div class="bat-text" id="r1-bat-text">—</div>
+          </div>
+        </div>
+
+        <div class="esp32-awaiting" id="awaiting-rover1">
+          <strong>Hardware-in-the-Loop:</strong> When your physical ESP32 rover connects to WiFi and publishes to <code>swarm/telemetry/rover1</code>, it renders live in this arena. The digital twins will dynamically steer around your real rover in real time!
+        </div>
+      </div>
+
+      <!-- rover2: Digital Twin A -->
+      <div class="rover-card live" id="card-rover2" style="--card-color: var(--r2);">
+        <div class="card-top">
+          <div class="card-title-group">
+            <div class="rover-indicator-dot"></div>
+            <div class="rover-name">rover2</div>
+            <div class="rover-badge-type">Digital Twin A · APF Navigation</div>
+          </div>
+          <div class="status-pill OFFLINE" id="pill-rover2">OFFLINE</div>
+        </div>
+        <div id="body-rover2">
+          <div class="card-metrics-grid">
+            <div class="metric-cell"><label>Position (X, Y)</label><span id="r2-pos">—</span></div>
+            <div class="metric-cell"><label>Active Goal</label><span id="r2-goal">—</span></div>
+            <div class="metric-cell"><label>Linear Speed</label><span id="r2-speed">—</span></div>
+            <div class="metric-cell"><label>Heading</label><span id="r2-hdg">—</span></div>
+            <div class="metric-cell"><label>LiDAR Clearance</label><span id="r2-lidar">—</span></div>
+            <div class="metric-cell"><label>Last Telemetry</label><span id="r2-ts">—</span></div>
+          </div>
+          <div class="battery-row">
+            <label style="font-size:9px; color:var(--text-muted); text-transform:uppercase;">Battery</label>
+            <div class="bat-bar-wrap"><div class="bat-fill" id="r2-bat-fill"></div></div>
+            <div class="bat-text" id="r2-bat-text">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- rover3: Digital Twin B -->
+      <div class="rover-card live" id="card-rover3" style="--card-color: var(--r3);">
+        <div class="card-top">
+          <div class="card-title-group">
+            <div class="rover-indicator-dot"></div>
+            <div class="rover-name">rover3</div>
+            <div class="rover-badge-type">Digital Twin B · Heavy Chassis</div>
+          </div>
+          <div class="status-pill OFFLINE" id="pill-rover3">OFFLINE</div>
+        </div>
+        <div id="body-rover3">
+          <div class="card-metrics-grid">
+            <div class="metric-cell"><label>Position (X, Y)</label><span id="r3-pos">—</span></div>
+            <div class="metric-cell"><label>Active Goal</label><span id="r3-goal">—</span></div>
+            <div class="metric-cell"><label>Linear Speed</label><span id="r3-speed">—</span></div>
+            <div class="metric-cell"><label>Heading</label><span id="r3-hdg">—</span></div>
+            <div class="metric-cell"><label>LiDAR Clearance</label><span id="r3-lidar">—</span></div>
+            <div class="metric-cell"><label>Last Telemetry</label><span id="r3-ts">—</span></div>
+          </div>
+          <div class="battery-row">
+            <label style="font-size:9px; color:var(--text-muted); text-transform:uppercase;">Battery</label>
+            <div class="bat-bar-wrap"><div class="bat-fill" id="r3-bat-fill"></div></div>
+            <div class="bat-text" id="r3-bat-text">—</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Swarm Statistics Panel -->
+    <div class="swarm-stats-panel">
+      <div class="stats-panel-title">Swarm Coordinated Metrics</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-active">0 / 3</div>
+          <div class="stat-lbl">Active Nodes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-twin-dist">—</div>
+          <div class="stat-lbl">Inter-Rover Dist</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-avoid-events">0</div>
+          <div class="stat-lbl">APF Avoidances</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-min-sep">—</div>
+          <div class="stat-lbl">Min Separation</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Event & Diagnostics Feed -->
+    <div class="event-log-panel">
+      <div class="event-log-header">
+        <span>Swarm Autonomous Avoidance Feed</span>
+        <span id="log-count">0 events</span>
+      </div>
+      <div id="event-log-feed"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════════════
+   THEME TOGGLE SYSTEM
+═══════════════════════════════════════════════════════ */
+let isDarkTheme = false;
+function toggleTheme() {
+  isDarkTheme = !isDarkTheme;
+  document.documentElement.setAttribute('data-theme', isDarkTheme ? 'dark' : 'light');
+  document.getElementById('theme-icon').textContent = isDarkTheme ? '☀️' : '🌙';
+  document.getElementById('theme-text').textContent = isDarkTheme ? 'Light View' : 'Dark View';
+}
+
+/* ═══════════════════════════════════════════════════════
+   ARENA CONFIGURATION & MATHEMATICAL PROJECTION
+═══════════════════════════════════════════════════════ */
+const ARENA_W_M = 72.0;
+const ARENA_H_M = 48.0;
+const MAX_TRAIL = 250;
+const MAX_LOG_ITEMS = 100;
+
+function getRoverColor(id) {
+  if (isDarkTheme) {
+    return { rover1: '#6366f1', rover2: '#f59e0b', rover3: '#10b981' }[id];
+  }
+  return { rover1: '#4f46e5', rover2: '#d97706', rover3: '#059669' }[id];
+}
+
+const rovers = {
+  rover1: {
+    data: null,
+    currentX: 10.0, currentY: 24.0,
+    targetX: 10.0,  targetY: 24.0,
+    currentTheta: 0.0, targetTheta: 0.0,
+    goalX: 36.0, goalY: 24.0,
+    trail: [], isLive: false, lastTs: 0
+  },
+  rover2: {
+    data: null,
+    currentX: 12.0, currentY: 8.0,
+    targetX: 12.0,  targetY: 8.0,
+    currentTheta: 0.0, targetTheta: 0.0,
+    goalX: 36.0, goalY: 24.0,
+    trail: [], isLive: false, lastTs: 0
+  },
+  rover3: {
+    data: null,
+    currentX: 60.0, currentY: 40.0,
+    targetX: 60.0,  targetY: 40.0,
+    currentTheta: Math.PI, targetTheta: Math.PI,
+    goalX: 20.0, goalY: 15.0,
+    trail: [], isLive: false, lastTs: 0
+  }
+};
+
+let totalAvoidEvents = 0;
+let minSeparationRecorded = Infinity;
+
+/* ═══════════════════════════════════════════════════════
+   CANVAS RENDERING ENGINE (60 FPS LERP)
+═══════════════════════════════════════════════════════ */
+const canvas = document.getElementById('physics-canvas');
+const ctx = canvas.getContext('2d');
+let scaleX = 1.0, scaleY = 1.0;
+
+function resizeCanvas() {
+  const container = canvas.parentElement;
+  const availW = container.clientWidth - 28;
+  const availH = container.clientHeight - 28;
+
+  let w = availW;
+  let h = w / 1.5;
+  if (h > availH) {
+    h = availH;
+    w = h * 1.5;
+  }
+
+  canvas.width = Math.floor(w);
+  canvas.height = Math.floor(h);
+
+  scaleX = canvas.width / ARENA_W_M;
+  scaleY = canvas.height / ARENA_H_M;
+}
+
+function toCanvas(xm, ym) {
+  return {
+    x: xm * scaleX,
+    y: ym * scaleY,
+  };
+}
+
+function renderFrame() {
+  if (!canvas.width || !canvas.height) return;
+
+  // 1. Smooth 60 FPS LERP Interpolation
+  const lerp = 0.15;
+  for (const [id, r] of Object.entries(rovers)) {
+    r.currentX += (r.targetX - r.currentX) * lerp;
+    r.currentY += (r.targetY - r.currentY) * lerp;
+
+    let dTh = ((r.targetTheta - r.currentTheta + Math.PI) % (Math.PI * 2)) - Math.PI;
+    r.currentTheta += dTh * 0.18;
+  }
+
+  // 2. Clear Background
+  ctx.fillStyle = isDarkTheme ? '#040813' : '#f8fafc';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // 3. Technical Blueprint Metric Grid (every 6m)
+  ctx.strokeStyle = isDarkTheme ? 'rgba(255,255,255,0.04)' : '#e2e8f0';
+  ctx.lineWidth = 0.8;
+  for (let xm = 0; xm <= ARENA_W_M; xm += 6) {
+    const cx = xm * scaleX;
+    ctx.beginPath();
+    ctx.moveTo(cx, 0);
+    ctx.lineTo(cx, canvas.height);
+    ctx.stroke();
+  }
+  for (let ym = 0; ym <= ARENA_H_M; ym += 6) {
+    const cy = ym * scaleY;
+    ctx.beginPath();
+    ctx.moveTo(0, cy);
+    ctx.lineTo(canvas.width, cy);
+    ctx.stroke();
+  }
+
+  // Arena Perimeter Boundary
+  ctx.strokeStyle = isDarkTheme ? 'rgba(255,255,255,0.2)' : '#94a3b8';
+  ctx.lineWidth = 1.8;
+  ctx.strokeRect(0, 0, canvas.width, canvas.height);
+
+  // Metric Labels
+  ctx.fillStyle = isDarkTheme ? 'rgba(255,255,255,0.3)' : '#64748b';
+  ctx.font = '600 10px JetBrains Mono, monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('0,0 (ORIGIN)', 8, 16);
+  ctx.textAlign = 'right';
+  ctx.fillText('72m × 48m SURVEY ARENA', canvas.width - 8, 16);
+
+  // 4. Draw Goal Crosshairs & Target Dotted Trajectories
+  for (const [id, r] of Object.entries(rovers)) {
+    if (!r.isLive && id === 'rover1') continue;
+    if (r.data && r.data.status === 'OFFLINE') continue;
+
+    const color = getRoverColor(id);
+    const curP = toCanvas(r.currentX, r.currentY);
+    const goalP = toCanvas(r.goalX, r.goalY);
+
+    // Dotted trajectory line to goal
+    ctx.save();
+    ctx.setLineDash([4, 5]);
+    ctx.strokeStyle = hexToRgba(color, 0.45);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(curP.x, curP.y);
+    ctx.lineTo(goalP.x, goalP.y);
+    ctx.stroke();
+    ctx.restore();
+
+    // Goal Crosshair
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(goalP.x, goalP.y, 6, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(goalP.x - 9, goalP.y);
+    ctx.lineTo(goalP.x + 9, goalP.y);
+    ctx.moveTo(goalP.x, goalP.y - 9);
+    ctx.lineTo(goalP.x, goalP.y + 9);
+    ctx.stroke();
+
+    ctx.fillStyle = color;
+    ctx.font = '700 9.5px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${id}_target`, goalP.x, goalP.y - 10);
+  }
+
+  // 5. Continuous Trajectory Trails
+  for (const [id, r] of Object.entries(rovers)) {
+    if (!r.trail.length) continue;
+    const color = getRoverColor(id);
+    ctx.lineWidth = 2.0;
+    ctx.lineCap = 'round';
+
+    for (let i = 1; i < r.trail.length; i++) {
+      const p1 = toCanvas(r.trail[i - 1].x, r.trail[i - 1].y);
+      const p2 = toCanvas(r.trail[i].x, r.trail[i].y);
+      const alpha = (i / r.trail.length) * 0.6;
+      ctx.strokeStyle = hexToRgba(color, alpha);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+    }
+  }
+
+  // 6. Draw 16-Beam Planar LiDAR Scans
+  for (const [id, r] of Object.entries(rovers)) {
+    if (!r.isLive && id === 'rover1') continue;
+    if (r.data && r.data.status === 'OFFLINE') continue;
+    if (!r.data || !r.data.lidar) continue;
+
+    const color = getRoverColor(id);
+    const curP = toCanvas(r.currentX, r.currentY);
+    const ranges = r.data.lidar;
+    const numBeams = ranges.length;
+
+    for (let i = 0; i < numBeams; i++) {
+      const rayAngle = r.currentTheta + (2.0 * Math.PI * i / numBeams);
+      const distM = ranges[i];
+      const hitX = r.currentX + distM * Math.cos(rayAngle);
+      const hitY = r.currentY + distM * Math.sin(rayAngle);
+      const hitP = toCanvas(hitX, hitY);
+
+      // LiDAR beam
+      ctx.strokeStyle = hexToRgba(color, isDarkTheme ? 0.20 : 0.28);
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(curP.x, curP.y);
+      ctx.lineTo(hitP.x, hitP.y);
+      ctx.stroke();
+
+      // Laser impact point
+      ctx.fillStyle = hexToRgba(color, 0.75);
+      ctx.beginPath();
+      ctx.arc(hitP.x, hitP.y, 2.0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // 7. Draw Rover Vehicle Bodies
+  for (const [id, r] of Object.entries(rovers)) {
+    if (!r.isLive && id === 'rover1') continue;
+    if (r.data && r.data.status === 'OFFLINE') continue;
+
+    const curP = toCanvas(r.currentX, r.currentY);
+    drawRoverChassis(ctx, curP.x, curP.y, r.currentTheta, getRoverColor(id), id, r.data);
+  }
+
+  requestAnimationFrame(renderFrame);
+}
+
+/* Draw differential drive rover with chassis, wheels, status halo, and heading */
+function drawRoverChassis(ctx, cx, cy, thetaRad, color, id, data) {
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  const status = data ? data.status : 'NAVIGATING';
+
+  // 1. Dynamic APF Repulsive Halo
+  if (status === 'AVOIDING_PEER') {
+    const halo = ctx.createRadialGradient(0, 0, 10, 0, 0, 40);
+    halo.addColorStop(0, hexToRgba(color, 0.45));
+    halo.addColorStop(1, hexToRgba(color, 0));
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, 0, 40, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.rotate(thetaRad);
+  const r = 13;
+
+  // 2. Dual Drive Wheels
+  ctx.fillStyle = isDarkTheme ? '#0f172a' : '#1e293b';
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.4;
+
+  // Left wheel
+  ctx.fillRect(-r * 0.7, -r * 1.05, r * 1.4, r * 0.35);
+  ctx.strokeRect(-r * 0.7, -r * 1.05, r * 1.4, r * 0.35);
+
+  // Right wheel
+  ctx.fillRect(-r * 0.7, r * 0.70, r * 1.4, r * 0.35);
+  ctx.strokeRect(-r * 0.7, r * 0.70, r * 1.4, r * 0.35);
+
+  // 3. Rover Body Chassis
+  ctx.fillStyle = isDarkTheme ? '#1e293b' : '#ffffff';
+  ctx.beginPath();
+  ctx.roundRect(-r * 0.8, -r * 0.7, r * 1.6, r * 1.4, 4);
+  ctx.fill();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.0;
+  ctx.stroke();
+
+  // 4. Directional Nose Indicator
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(r * 0.75, 0);
+  ctx.lineTo(r * 0.15, -r * 0.4);
+  ctx.lineTo(r * 0.15, r * 0.4);
+  ctx.closePath();
+  ctx.fill();
+
+  // 5. Central Status Core
+  ctx.fillStyle = status === 'AVOIDING_PEER' ? '#0284c7' : (status === 'AVOIDING_WALL' ? '#d97706' : '#10b981');
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+
+  // 6. Name Tag
+  ctx.font = '700 11px JetBrains Mono, monospace';
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.fillText(id, cx, cy - 20);
+}
+
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   TELEMETRY & SWARM METRICS
+═══════════════════════════════════════════════════════ */
+function updateCardsAndMetrics() {
+  let activeNodes = 0;
+
+  for (const id of ['rover1', 'rover2', 'rover3']) {
+    const r = rovers[id];
+    const card = document.getElementById(`card-${id}`);
+    const pill = document.getElementById(`pill-${id}`);
+    const pfx  = id === 'rover1' ? 'r1' : (id === 'rover2' ? 'r2' : 'r3');
+
+    if (r.data && r.data.status !== 'OFFLINE') {
+      activeNodes++;
+      card.classList.add('live');
+
+      if (id === 'rover1') {
+        document.getElementById('awaiting-rover1').style.display = 'none';
+        document.getElementById('body-rover1').style.display = 'block';
+      }
+
+      pill.textContent = r.data.status;
+      pill.className   = `status-pill ${r.data.status}`;
+
+      const pos = r.data.pos_m || { x: r.currentX.toFixed(1), y: r.currentY.toFixed(1) };
+      document.getElementById(`${pfx}-pos`).textContent = `${pos.x}m, ${pos.y}m`;
+
+      const goal = r.data.goal_m || { x: r.goalX.toFixed(1), y: r.goalY.toFixed(1) };
+      document.getElementById(`${pfx}-goal`).textContent = `${goal.x}m, ${goal.y}m`;
+
+      const spd = r.data.speed != null ? `${r.data.speed} m/s` : '—';
+      document.getElementById(`${pfx}-speed`).textContent = spd;
+
+      const hdg = r.data.heading != null ? `${r.data.heading}°` : '—';
+      document.getElementById(`${pfx}-hdg`).textContent = hdg;
+
+      if (r.data.sonar_cm != null) {
+        const s = r.data.sonar_cm;
+        const sText = s < 30 ? `⚠ ${s} cm (STOP)` : (s < 60 ? `⚡ ${s} cm (SLOW)` : `${s} cm (CLEAR)`);
+        document.getElementById(`${pfx}-lidar`).textContent = sText;
+        document.getElementById(`${pfx}-lidar`).style.color = s < 30 ? '#ef4444' : (s < 60 ? '#f59e0b' : 'inherit');
+      } else if (r.data.lidar && r.data.lidar.length) {
+        const minClearance = Math.min(...r.data.lidar).toFixed(2);
+        document.getElementById(`${pfx}-lidar`).textContent = `${minClearance} m`;
+      }
+
+      const age = r.data.ts ? Math.max(0, Math.round(Date.now() / 1000 - r.data.ts)) : 0;
+      document.getElementById(`${pfx}-ts`).textContent = `${age}s ago`;
+
+      const bat = r.data.battery != null ? r.data.battery : 100;
+      const fill = document.getElementById(`${pfx}-bat-fill`);
+      fill.style.width = `${Math.max(0, Math.min(100, bat))}%`;
+      fill.style.background = bat > 50 ? '#10b981' : (bat > 20 ? '#f59e0b' : '#ef4444');
+      document.getElementById(`${pfx}-bat-text`).textContent = `${bat.toFixed(1)}%`;
+    }
+  }
+
+  document.getElementById('stat-active').textContent = `${activeNodes} / 3`;
+
+  const r2 = rovers.rover2, r3 = rovers.rover3;
+  if (r2.isLive && r3.isLive) {
+    const dx = r2.currentX - r3.currentX;
+    const dy = r2.currentY - r3.currentY;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    document.getElementById('stat-twin-dist').textContent = `${dist.toFixed(2)} m`;
+
+    if (dist < minSeparationRecorded) {
+      minSeparationRecorded = dist;
+      document.getElementById('stat-min-sep').textContent = `${minSeparationRecorded.toFixed(2)} m`;
+    }
+  }
+
+  document.getElementById('stat-avoid-events').textContent = totalAvoidEvents;
+}
+
+/* ═══════════════════════════════════════════════════════
+   MQTT INTEGRATION (ws://localhost:9001)
+═══════════════════════════════════════════════════════ */
+const mqttPill = document.getElementById('mqtt-pill');
+const mqttText = document.getElementById('mqtt-status-text');
+const client   = mqtt.connect('ws://localhost:9001');
+
+client.on('connect', () => {
+  mqttPill.className = 'conn-pill connected';
+  mqttText.textContent = 'Mosquitto 2.1.2 Live · ws://localhost:9001';
+  client.subscribe('swarm/telemetry/#', { qos: 1 });
+  logFeedEvent('SYSTEM', 'Connected to Mosquitto MQTT Broker on WebSocket port 9001');
+});
+
+client.on('error', () => {
+  mqttPill.className = 'conn-pill error';
+  mqttText.textContent = 'Broker Disconnected (ws://localhost:9001)';
+});
+
+client.on('offline', () => {
+  mqttPill.className = 'conn-pill error';
+  mqttText.textContent = 'Reconnecting to Broker…';
+});
+
+client.on('message', (topic, payload) => {
+  const roverId = topic.split('/').pop();
+  if (!rovers[roverId]) return;
+
+  let data;
+  try {
+    data = JSON.parse(payload.toString());
+  } catch (_) { return; }
+
+  const r = rovers[roverId];
+  r.data = data;
+  r.isLive = (data.status !== 'OFFLINE');
+  r.lastTs = Date.now();
+
+  if (data.pos_m) {
+    r.targetX = data.pos_m.x;
+    r.targetY = data.pos_m.y;
+  } else if (data.grid) {
+    r.targetX = (data.grid.col + 0.5) * 2.0;
+    r.targetY = (data.grid.row + 0.5) * 2.0;
+  }
+
+  if (data.goal_m) {
+    r.goalX = data.goal_m.x;
+    r.goalY = data.goal_m.y;
+  }
+
+  if (data.heading != null) {
+    r.targetTheta = (data.heading * Math.PI) / 180.0;
+  }
+
+  r.trail.push({ x: r.targetX, y: r.targetY });
+  if (r.trail.length > MAX_TRAIL) r.trail.shift();
+
+  if (data.events && data.events.length) {
+    for (const ev of data.events) {
+      if (ev === 'AVOIDING_PEER' || ev === 'AVOIDING_WALL') {
+        totalAvoidEvents++;
+        logFeedEvent(roverId, ev);
+      }
+    }
+  }
+
+  updateCardsAndMetrics();
+});
+
+/* ═══════════════════════════════════════════════════════
+   EVENT FEED
+═══════════════════════════════════════════════════════ */
+const logFeed = document.getElementById('event-log-feed');
+let eventCount = 0;
+
+function logFeedEvent(roverId, eventType) {
+  eventCount++;
+  document.getElementById('log-count').textContent = `${eventCount} events`;
+
+  const timeStr = new Date().toLocaleTimeString('en-GB', { hour12: false });
+  const entry = document.createElement('div');
+  entry.className = `log-entry-item ev-${eventType}`;
+
+  const descMap = {
+    AVOIDING_PEER: 'Decentralized APF repulsive force active — steering around peer',
+    AVOIDING_WALL: 'Boundary repulsive barrier triggered — turning into arena',
+  };
+
+  const desc = descMap[eventType] || eventType;
+  const color = getRoverColor(roverId) || '#64748b';
+
+  entry.innerHTML = `
+    <span class="log-time">${timeStr}</span>
+    <span class="log-rover-tag" style="color:${color}">${roverId}</span>
+    <span class="log-msg">${desc}</span>
+  `;
+
+  logFeed.prepend(entry);
+  while (logFeed.children.length > MAX_LOG_ITEMS) {
+    logFeed.removeChild(logFeed.lastChild);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+function updateClock() {
+  document.getElementById('system-clock').textContent =
+    new Date().toLocaleTimeString('en-GB', { hour12: false });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+window.addEventListener('resize', () => { resizeCanvas(); });
+resizeCanvas();
+requestAnimationFrame(renderFrame);
+</script>
+</body>
+</html>

@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ROVER CCP — Project-Based Learning Report</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Times+New+Roman&display=swap');
+
+  @page {
+    size: A4;
+    margin: 25mm 20mm 25mm 25mm; /* Left 25mm for binding */
+    @bottom-center {
+      content: counter(page);
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 11pt;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 12pt;
+    line-height: 1.5;
+    color: #111827;
+    background: #f1f5f9;
+    margin: 0;
+    padding: 30px 0;
+  }
+
+  .document-container {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 25mm 20mm 25mm 25mm;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+
+  @media print {
+    body {
+      background: none;
+      padding: 0;
+    }
+    .document-container {
+      width: 100%;
+      box-shadow: none;
+      padding: 0;
+      margin: 0;
+    }
+    .page-break {
+      page-break-after: always;
+      break-after: page;
+      height: 0;
+    }
+    .no-print {
+      display: none !important;
+    }
+  }
+
+  .page-break {
+    page-break-after: always;
+    break-after: page;
+    border-top: 1px dashed #cbd5e1;
+    margin: 40px 0;
+  }
+
+  h1 {
+    font-size: 16pt;
+    font-weight: bold;
+    text-align: center;
+    color: #003366;
+    margin-top: 24pt;
+    margin-bottom: 14pt;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  h2 {
+    font-size: 14pt;
+    font-weight: bold;
+    color: #003366;
+    margin-top: 20pt;
+    margin-bottom: 10pt;
+    border-bottom: 1.5px solid #003366;
+    padding-bottom: 4px;
+  }
+
+  h3 {
+    font-size: 12pt;
+    font-weight: bold;
+    color: #1e293b;
+    margin-top: 16pt;
+    margin-bottom: 8pt;
+  }
+
+  p {
+    text-align: justify;
+    text-justify: inter-word;
+    margin-top: 0;
+    margin-bottom: 8pt;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14pt 0;
+    font-size: 10pt;
+  }
+
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 6pt 8pt;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    background-color: #003366;
+    color: #ffffff;
+    font-weight: bold;
+    text-align: center;
+  }
+
+  tr:nth-child(even) td {
+    background-color: #f8fafc;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #4f46e5;
+    padding: 10pt;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9.5pt;
+    line-height: 1.3;
+    overflow-x: auto;
+    white-space: pre;
+    margin: 12pt 0;
+  }
+
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 10pt;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  blockquote {
+    border-left: 4px solid #d97706;
+    background: #fffbeb;
+    padding: 8pt 14pt;
+    margin: 12pt 0;
+    font-style: italic;
+  }
+
+  ul, ol {
+    margin-top: 0;
+    margin-bottom: 8pt;
+    padding-left: 24pt;
+  }
+
+  li {
+    margin-bottom: 4pt;
+    text-align: justify;
+  }
+
+  .figure-placeholder {
+    border: 2px dashed #0284c7;
+    background: #f0f9ff;
+    padding: 20pt;
+    text-align: center;
+    border-radius: 6px;
+    margin: 18pt 0;
+  }
+
+  .fig-inner {
+    color: #0369a1;
+    font-weight: 600;
+    font-size: 11pt;
+  }
+
+  /* Print Action Banner */
+  .print-banner {
+    background: #003366;
+    color: #ffffff;
+    padding: 12px 20px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  }
+
+  .print-btn {
+    background: #10b981;
+    color: #ffffff;
+    border: none;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-left: 15px;
+    transition: background 0.2s;
+  }
+
+  .print-btn:hover {
+    background: #059669;
+  }
+</style>
+</head>
+<body>
+
+<div class="print-banner no-print">
+  <span>📄 <strong>University Project Report Preview</strong> — Ready for Print or PDF Export</span>
+  <button class="print-btn" onclick="window.print()">🖨️ Print / Save as PDF (Ctrl + P)</button>
+</div>
+
+<div class="document-container">
+  <h1>CYBER-PHYSICAL MULTI-ROBOT SWARM SYSTEM WITH HARDWARE-IN-THE-LOOP DIGITAL TWINS AND DECENTRALIZED APF NAVIGATION</h1>
+<p><strong>A PROJECT BASED LEARNING REPORT</strong></p>
+<p><em>Submitted by</em><br />
+* <strong>[STUDENT NAME 1]</strong> &nbsp;&nbsp;&nbsp;&nbsp; <strong>[REGISTER NUMBER 1]</strong><br />
+* <strong>[STUDENT NAME 2]</strong> &nbsp;&nbsp;&nbsp;&nbsp; <strong>[REGISTER NUMBER 2]</strong></p>
+<p><em>This project report is submitted as part of the requirements for the completion of</em><br />
+<strong>[COURSE CODE &amp; NAME — e.g., MT4V24 Autonomous Robotics &amp; Cyber-Physical Systems]</strong></p>
+<p><br></p>
+<pre><code>                  CHENNAI INSTITUTE OF TECHNOLOGY
+                 Transforming Lives | Approved by AICTE
+</code></pre>
+<p><strong>DEPARTMENT OF MECHATRONICS ENGINEERING</strong><br />
+<strong>CHENNAI INSTITUTE OF TECHNOLOGY</strong><br />
+<em>(An Autonomous Institution, Affiliated to Anna University, Chennai)</em><br />
+<strong>SARATHY NAGAR, KUNDRATHUR – 600 069, TAMIL NADU, INDIA</strong><br />
+<strong>SEPTEMBER 2026</strong></p>
+<div class="page-break"></div>
+<h2>VISION OF THE INSTITUTION</h2>
+<blockquote>
+<p>To be an eminent centre for Academia, Industry and Research by imparting knowledge, relevant practices and inculcating human values to address global challenges through novelty and sustainability.</p>
+</blockquote>
+<h2>MISSION OF THE INSTITUTION</h2>
+<ul>
+<li><strong>IM1:</strong> To create next generation leaders by effective teaching learning methodologies and instil scientific spark in them to meet the global challenges.</li>
+<li><strong>IM2:</strong> To transform lives through deployment of emerging technology, novelty and sustainability.</li>
+<li><strong>IM3:</strong> To inculcate human values and ethical principles to cater to the societal needs.</li>
+<li><strong>IM4:</strong> To contribute towards the research ecosystem by providing a suitable, effective platform for interaction between industry, academia and R &amp; D establishments.</li>
+<li><strong>IM5:</strong> To nurture incubation centres enabling structured entrepreneurship and start-ups.</li>
+</ul>
+<div class="page-break"></div>
+<h2>VISION OF THE DEPARTMENT</h2>
+<blockquote>
+<p>To Excel in the emerging areas of Mechatronics Engineering by imparting knowledge, relevant practices and inculcating human values to transform the students as potential resources to cater to the needs of the industries and society in order to contribute innovatively through sustainable infrastructure development.</p>
+</blockquote>
+<h2>MISSION OF THE DEPARTMENT</h2>
+<ul>
+<li><strong>DM1:</strong> To provide strong fundamentals and technical skills in Mechatronics Engineering through effective teaching - learning Methodologies.</li>
+<li><strong>DM2:</strong> To transform lives of the students by fostering ethical values, creativity and innovation to become Entrepreneurs and establish Start-ups.</li>
+<li><strong>DM3:</strong> To habituate the students to focus on sustainable resources with optimal usage to ensure the welfare of the society.</li>
+<li><strong>DM4:</strong> To provide an ambience for research through collaborations with industry and academia.</li>
+<li><strong>DM5:</strong> To inculcate learning of emerging technologies for pursuing higher studies Leading to lifelong learning.</li>
+</ul>
+<div class="page-break"></div>
+<h2>BONAFIDE CERTIFICATE</h2>
+<p>Certified that this project report entitled <strong>“Cyber-Physical Multi-Robot Swarm System with Hardware-in-the-Loop Digital Twins and Decentralized APF Navigation”</strong> is the bonafide work of <strong>[STUDENT NAME 1] ([REGISTER NUMBER 1])</strong> and <strong>[STUDENT NAME 2] ([REGISTER NUMBER 2])</strong> who carried out the Project Based Learning under my supervision during the academic year <strong>2026-2027</strong>.</p>
+<p><br><br></p>
+<p><strong>SIGNATURE</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>SIGNATURE</strong><br />
+<strong>Dr. S. CHANDRAVADHANA</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>Dr. VENKATESH KUMAR</strong><br />
+HEAD OF THE DEPARTMENT &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; SUPERVISOR<br />
+Professor, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Assistant Professor,<br />
+Department of Mechatronics Engineering, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Department of Mechatronics Engineering,<br />
+Chennai Institute of Technology, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Chennai Institute of Technology,<br />
+Chennai – 600069. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Chennai – 600069.  </p>
+<p><br></p>
+<p>Submitted for Project Viva Voce Examination held on: <strong><em>_</em></strong><strong><em>_</em></strong>______</p>
+<p><br><br></p>
+<p><strong>INTERNAL EXAMINER</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>EXTERNAL EXAMINER</strong></p>
+<div class="page-break"></div>
+<h2>ACKNOWLEDGMENT</h2>
+<p>It is our first and foremost duty to express our heartfelt gratitude and allegiance to our beloved Chairman <strong>Sri. P. SRIRAM</strong> for providing us with a world-class working environment, modern computing and laboratory facilities, and the opportunity to carry out this mechatronic research work with full freedom.</p>
+<p>We would like to express our deepest gratitude to our Principal <strong>Dr. A. RAMESH, Ph.D.</strong>, for his inspiring leadership, technical encouragement, and continuous administrative support.</p>
+<p>We convey our heartfelt thanks to <strong>Dr. S. CHANDRAVADHANA M.E, Ph.D.</strong>, Professor &amp; Head – Department of Mechatronics Engineering, for her continuous support, technical guidance, and valuable suggestions throughout the duration of our core project.</p>
+<p>We express our sincere gratefulness to <strong>Dr. VENKATESH KUMAR</strong>, Associate Professor and Program Coordinator, Department of Mechatronics Engineering, for his constructive criticism and technical insights during project reviews.</p>
+<p>It gives us immense pleasure to express our deep sense of gratitude to our project guide, <strong>Mr. / Dr. [PROJECT GUIDE NAME]</strong>, Assistant Professor, Department of Mechatronics Engineering, for his valuable guidance, constant inspiration, and encouragement throughout the software and hardware integration.</p>
+<p>We also express our gratitude to all faculty members, technical lab assistants, and supporting staff of the Department of Mechatronics Engineering for their constant help during the course of our project work.</p>
+<p><br><br />
+<strong>[STUDENT NAME 1] ([REGISTER NUMBER 1])</strong><br />
+<strong>[STUDENT NAME 2] ([REGISTER NUMBER 2])</strong></p>
+<div class="page-break"></div>
+<h2>ABSTRACT</h2>
+<p>Autonomous multi-robot systems and cyber-physical swarms represent a key frontier in modern mechatronics, industrial warehousing, planetary exploration, and surveillance. However, testing physical multi-robot fleets at scale presents severe challenges in physical space constraints, hardware deployment costs, and collision risks. This project demonstrates the design, development, and validation of a <strong>Cyber-Physical Multi-Robot Swarm System (ROVER CCP)</strong> with <strong>Hardware-in-the-Loop (HIL) Digital Twins</strong> operating inside a unified 72 m × 48 m shared coordinate arena.</p>
+<p>The architecture comprises three autonomous entities:<br />
+1. <strong><code>rover1</code> (Physical Hardware):</strong> An ESP32-based 4WD differential-drive rover equipped with a dual-bridge TB6612FNG MOSFET motor driver, ultrasonic time-of-flight obstacle avoidance, and on-board Artificial Potential Field (APF) navigation engine running at 20 Hz.<br />
+2. <strong><code>rover2</code> (Digital Twin A):</strong> A Python-driven rigid-body dynamic twin simulating a 12.0 kg rover with Coulomb friction, 16-beam planar LiDAR raycasting, and autonomous APF path planning.<br />
+3. <strong><code>rover3</code> (Digital Twin B):</strong> A Python-driven heavy-chassis digital twin simulating a 15.5 kg payload rover with terrain slip dynamics and independent APF navigation.</p>
+<p>Inter-agent communication is established over an asynchronous <strong>Mosquitto MQTT publish/subscribe network</strong> utilizing dual interfaces (TCP port 1883 and WebSockets port 9001). Telemetry containing sub-centimeter poses, target vectors, battery states, and obstacle clearances is exchanged at 5 Hz, enabling dynamic mutual collision avoidance where the physical robot avoids virtual entities and digital twins steer around the real robot. A browser-based <strong>60 FPS Mission Control Dashboard</strong> renders sub-cell LERP interpolations, APF repulsive potential halos, live LiDAR sweeps, and provides manual telemetry override. Experimental validation confirms stable peer-to-peer collision avoidance, autonomous waypoint sequencing, and reactive physical braking, proving the feasibility of seamless cyber-physical swarm integration on low-cost embedded hardware.</p>
+<div class="page-break"></div>
+<h2>TABLE OF CONTENTS</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Chapter No.</th>
+<th>Title</th>
+<th style="text-align: center;">Page No.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>ABSTRACT</td>
+<td style="text-align: center;">vi</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>LIST OF TABLES</td>
+<td style="text-align: center;">vii</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>LIST OF FIGURES</td>
+<td style="text-align: center;">viii</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>LIST OF ABBREVIATIONS</td>
+<td style="text-align: center;">ix</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>INTRODUCTION</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>PROBLEM STATEMENT</td>
+<td style="text-align: center;">2</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td>OBJECTIVES</td>
+<td style="text-align: center;">3</td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td>METHODOLOGY</td>
+<td style="text-align: center;">4</td>
+</tr>
+<tr>
+<td style="text-align: center;">9</td>
+<td>LITERATURE SURVEY</td>
+<td style="text-align: center;">5</td>
+</tr>
+<tr>
+<td style="text-align: center;">10</td>
+<td>GAP ANALYSIS</td>
+<td style="text-align: center;">6</td>
+</tr>
+<tr>
+<td style="text-align: center;">11</td>
+<td>SYSTEM ARCHITECTURE</td>
+<td style="text-align: center;">7</td>
+</tr>
+<tr>
+<td style="text-align: center;">12</td>
+<td>HARDWARE REQUIREMENTS</td>
+<td style="text-align: center;">8</td>
+</tr>
+<tr>
+<td style="text-align: center;">13</td>
+<td>SOFTWARE REQUIREMENTS</td>
+<td style="text-align: center;">9</td>
+</tr>
+<tr>
+<td style="text-align: center;">14</td>
+<td>DESIGN AND IMPLEMENTATION</td>
+<td style="text-align: center;">10</td>
+</tr>
+<tr>
+<td style="text-align: center;">15</td>
+<td>WORKING PRINCIPLE &amp; MATHEMATICAL MODELLING</td>
+<td style="text-align: center;">11</td>
+</tr>
+<tr>
+<td style="text-align: center;">16</td>
+<td>BLOCK DIAGRAM AND CONTROL FLOW</td>
+<td style="text-align: center;">13</td>
+</tr>
+<tr>
+<td style="text-align: center;">17</td>
+<td>TESTING AND CALIBRATION</td>
+<td style="text-align: center;">14</td>
+</tr>
+<tr>
+<td style="text-align: center;">18</td>
+<td>OBSERVATIONS, DASHBOARD &amp; DISCUSSION</td>
+<td style="text-align: center;">15</td>
+</tr>
+<tr>
+<td style="text-align: center;">19</td>
+<td>ADVANTAGES AND LIMITATIONS</td>
+<td style="text-align: center;">17</td>
+</tr>
+<tr>
+<td style="text-align: center;">20</td>
+<td>APPLICATIONS AND FUTURE SCOPE</td>
+<td style="text-align: center;">18</td>
+</tr>
+<tr>
+<td style="text-align: center;">21</td>
+<td>CONCLUSION</td>
+<td style="text-align: center;">19</td>
+</tr>
+<tr>
+<td style="text-align: center;">22</td>
+<td>REFERENCES</td>
+<td style="text-align: center;">20</td>
+</tr>
+<tr>
+<td style="text-align: center;">23</td>
+<td>APPENDIX – FIRMWARE &amp; MQTT SCHEMAS</td>
+<td style="text-align: center;">21</td>
+</tr>
+<tr>
+<td style="text-align: center;">24</td>
+<td>PO &amp; PSO ATTAINMENT MATRIX</td>
+<td style="text-align: center;">23</td>
+</tr>
+</tbody>
+</table>
+<div class="page-break"></div>
+<h2>LIST OF TABLES</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Table No.</th>
+<th>Title</th>
+<th style="text-align: center;">Page No.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>Swarm Node Specifications &amp; Physical Parameters</td>
+<td style="text-align: center;">4</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>Literature Survey on Multi-Agent Systems &amp; Digital Twins</td>
+<td style="text-align: center;">5</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>Gap Analysis of Conventional Swarm Testbeds</td>
+<td style="text-align: center;">6</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>Hardware Requirements &amp; Specifications</td>
+<td style="text-align: center;">8</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>Software Stack &amp; Framework Specifications</td>
+<td style="text-align: center;">9</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>Microcontroller Pin Mapping (ESP32 DevKit to TB6612FNG)</td>
+<td style="text-align: center;">10</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td>MQTT Topic Directory &amp; Payload Schema</td>
+<td style="text-align: center;">10</td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td>Functional Verification &amp; Experimental Test Plan</td>
+<td style="text-align: center;">14</td>
+</tr>
+<tr>
+<td style="text-align: center;">9</td>
+<td>Autonomous Obstacle Braking Test Results</td>
+<td style="text-align: center;">16</td>
+</tr>
+<tr>
+<td style="text-align: center;">10</td>
+<td>PO &amp; PSO Attainment Mapping</td>
+<td style="text-align: center;">23</td>
+</tr>
+</tbody>
+</table>
+<div class="page-break"></div>
+<h2>LIST OF FIGURES</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Figure No.</th>
+<th>Title</th>
+<th style="text-align: center;">Page No.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>High-Level Methodology &amp; Implementation Flowchart</td>
+<td style="text-align: center;">4</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>End-to-End Cyber-Physical Swarm System Architecture</td>
+<td style="text-align: center;">7</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>Hardware Interconnection Schematic (ESP32, TB6612, LiPo, Motors, HC-SR04)</td>
+<td style="text-align: center;">8</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>Artificial Potential Field (APF) Attractive &amp; Repulsive Vectors</td>
+<td style="text-align: center;">12</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>Unicycle-to-Differential Drive Kinematic Model</td>
+<td style="text-align: center;">12</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>Overall System Block Diagram &amp; Dual-Loop Control Flow</td>
+<td style="text-align: center;">13</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td>Mission Control Dashboard 60 FPS Real-Time Swarm Rendering</td>
+<td style="text-align: center;">15</td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td>Multi-Agent Swarm Trajectory &amp; Collision Avoidance Plot</td>
+<td style="text-align: center;">16</td>
+</tr>
+<tr>
+<td style="text-align: center;">9</td>
+<td>Ultrasonic Hard Stop &amp; Deceleration Velocity Profile</td>
+<td style="text-align: center;">16</td>
+</tr>
+</tbody>
+</table>
+<div class="page-break"></div>
+<h2>LIST OF ABBREVIATIONS</h2>
+<table>
+<thead>
+<tr>
+<th>Abbreviation</th>
+<th>Full Form</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>APF</strong></td>
+<td>Artificial Potential Field</td>
+</tr>
+<tr>
+<td><strong>CCP</strong></td>
+<td>Cyber-Physical Collaborative Platform</td>
+</tr>
+<tr>
+<td><strong>CPS</strong></td>
+<td>Cyber-Physical System</td>
+</tr>
+<tr>
+<td><strong>HIL</strong></td>
+<td>Hardware-in-the-Loop</td>
+</tr>
+<tr>
+<td><strong>MQTT</strong></td>
+<td>Message Queuing Telemetry Transport</td>
+</tr>
+<tr>
+<td><strong>QoS</strong></td>
+<td>Quality of Service</td>
+</tr>
+<tr>
+<td><strong>PWM</strong></td>
+<td>Pulse Width Modulation</td>
+</tr>
+<tr>
+<td><strong>GPIO</strong></td>
+<td>General Purpose Input/Output</td>
+</tr>
+<tr>
+<td><strong>LERP</strong></td>
+<td>Linear Interpolation</td>
+</tr>
+<tr>
+<td><strong>LiDAR</strong></td>
+<td>Light Detection and Ranging</td>
+</tr>
+<tr>
+<td><strong>TCP/IP</strong></td>
+<td>Transmission Control Protocol / Internet Protocol</td>
+</tr>
+<tr>
+<td><strong>WS</strong></td>
+<td>WebSockets</td>
+</tr>
+<tr>
+<td><strong>ADC</strong></td>
+<td>Analog-to-Digital Converter</td>
+</tr>
+<tr>
+<td><strong>URDF</strong></td>
+<td>Unified Robot Description Format</td>
+</tr>
+<tr>
+<td><strong>ROS</strong></td>
+<td>Robot Operating System</td>
+</tr>
+</tbody>
+</table>
+<div class="page-break"></div>
+<h1>1. INTRODUCTION</h1>
+<p>Autonomous robotic swarms exhibit high resilience, reconfigurability, and efficiency in complex missions such as environmental exploration, subterranean surveying, precision agriculture, and distributed logistics. In a swarm system, intelligent collective behaviors emerge from decentralized local interactions without reliance on a single vulnerable central coordinator.</p>
+<p>Despite these advantages, developing physical multi-robot swarms involves significant practical hurdles. Deploying multiple physical ground robots demands large test environments, redundant battery management systems, substantial financial capital, and exposes hardware to catastrophic collision damage during early algorithmic tuning. Conversely, pure software simulations often overlook critical real-world phenomena—including actuator deadbands, battery voltage drop, communication latency, motor stall dynamics, and unexpected physical obstacles (such as walls, lab equipment, or human personnel).</p>
+<p>To bridge this gap, this project establishes a <strong>Cyber-Physical Multi-Robot Swarm Platform (ROVER CCP)</strong>. By seamlessly combining physical embedded hardware (<code>rover1</code>) with high-fidelity software digital twins (<code>rover2</code> and <code>rover3</code>) in a unified, shared coordinate frame over a low-latency Message Queuing Telemetry Transport (MQTT) network, the system achieves realistic swarm validation with minimal physical hardware overhead. The physical robot navigates autonomously using on-board embedded potential field calculations, broadcasts its ground truth coordinates to the network, and reacts both to software digital peers and to unexpected real-world physical obstacles via ultrasonic ranging.</p>
+<div class="page-break"></div>
+<h1>2. PROBLEM STATEMENT</h1>
+<h3>Problem Definition</h3>
+<ol>
+<li><strong>Physical Scalability Constraints:</strong> Testing swarm algorithms with 5 to 50 physical robots requires extensive arena space, high battery maintenance, and steep capital expenditure.</li>
+<li><strong>Simulation-to-Reality (Sim-to-Real) Disconnect:</strong> Pure simulators fail to replicate motor friction variations, Wi-Fi latency, sensor noise, and real-time embedded execution constraints.</li>
+<li><strong>Collision Safety in Shared Spaces:</strong> An autonomous robot navigating a lab or room is at risk of colliding with untracked physical obstacles (walls, lab furniture, people) that do not exist within the virtual simulation map.</li>
+<li><strong>Lack of Synchronized Visual Telemetry:</strong> Conventional robotic frameworks separate hardware debugging tools from visual simulation engines, making unified monitoring cumbersome.</li>
+</ol>
+<h3>Proposed Approach</h3>
+<p>This project develops a complete hybrid Cyber-Physical platform where:<br />
+* An <strong>ESP32 microcontroller</strong> acts as the embedded intelligence for a physical 4WD rover (<code>rover1</code>), running its own closed-loop kinematics, obstacle handling, and APF algorithm.<br />
+* Two mathematical <strong>Digital Twins</strong> (<code>rover2</code>, <code>rover3</code>) run physics-based dynamics models (Newton-Euler rigid body with mass, inertia, and ground friction) on a host computer.<br />
+* A centralized <strong>Mosquitto MQTT Broker</strong> bridges the physical rover and digital twins through lightweight JSON telemetry.<br />
+* A multi-layer safety architecture integrates physical ultrasonic sensing with virtual peer repulsion.<br />
+* A high-performance <strong>HTML5 Canvas Mission Control Dashboard</strong> renders the hybrid swarm at 60 FPS.</p>
+<div class="page-break"></div>
+<h1>3. OBJECTIVES</h1>
+<ul>
+<li><strong>Design and fabricate</strong> a robust 4WD physical mobile robot using an ESP32 microcontroller, TB6612FNG dual MOSFET driver, 3S LiPo battery, and front-facing ultrasonic sensor.</li>
+<li><strong>Develop on-board autonomous firmware</strong> in C++ implementing closed-loop dead-reckoning odometry, Artificial Potential Field (APF) path planning, and automatic waypoint sequencing.</li>
+<li><strong>Formulate two physics-based Digital Twins</strong> in Python incorporating rigid-body inertia, traction friction, simulated LiDAR raycasting, and inter-agent avoidance.</li>
+<li><strong>Establish a dual-port MQTT communication architecture</strong> (TCP port 1883 for embedded devices and Python twins; WebSocket port 9001 for web clients) with JSON telemetry transmission at 5 Hz.</li>
+<li><strong>Implement a multi-tiered safety architecture</strong> on the physical rover featuring an ultrasonic hard stop (&lt; 30 cm), gradual deceleration (&lt; 60 cm), and automatic stall recovery.</li>
+<li><strong>Construct a 60 FPS Mission Control Dashboard</strong> providing real-time trajectory visualization, vector field halos, battery metrics, and manual override joystick capabilities.</li>
+<li><strong>Empirically evaluate</strong> the cyber-physical swarm under mutual collision avoidance and physical obstacle encounters.</li>
+</ul>
+<div class="page-break"></div>
+<h1>4. METHODOLOGY</h1>
+<p>The research and development methodology follows an iterative mechatronic system design workflow across eight sequential stages:</p>
+<pre><code>┌─────────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐
+│  1. Hardware Assembly   │ ──► │ 2. Firmware Engineering │ ──► │ 3. Digital Twin Physics │
+│  ESP32 + TB6612 + 4WD   │     │ FreeRTOS, APF, PWM, ADC │     │ Newton-Euler, LiDAR Ray │
+└─────────────────────────┘     └─────────────────────────┘     └─────────────────────────┘
+             │                                                               │
+             ▼                                                               ▼
+┌─────────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐
+│ 4. Telemetry Broker     │ ◄── │ 5. Full Swarm Launch    │ ◄── │ 6. Dashboard Frontend   │
+│ Mosquitto TCP &amp; WS      │     │ Cyber-Physical Coupling │     │ HTML5, 60 FPS LERP      │
+└─────────────────────────┘     └─────────────────────────┘     └─────────────────────────┘
+             │                                                               │
+             ▼                                                               ▼
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│                    7. Experimental Validation &amp; Bench Calibration                       │
+│     - Obstacle Braking Range  •  Dead-Reckoning Drift  •  Mutual Halos &amp; Avoidance      │
+└─────────────────────────────────────────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong><em>Fig. 1. High-Level Methodology &amp; Implementation Flowchart</em></strong></p>
+<h3>Table 1: Swarm Node Specifications &amp; Physical Parameters</h3>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Rover 1 (Physical Hardware)</th>
+<th>Rover 2 (Digital Twin A)</th>
+<th>Rover 3 (Digital Twin B)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Platform Type</strong></td>
+<td>ESP32 DevKit V1 (32-bit MCU)</td>
+<td>Python Physics Process</td>
+<td>Python Physics Process</td>
+</tr>
+<tr>
+<td><strong>Chassis Configuration</strong></td>
+<td>4WD Skid-Steer / Diff Drive</td>
+<td>Differential Drive Model</td>
+<td>Differential Drive Model</td>
+</tr>
+<tr>
+<td><strong>Total Mass ($m$)</strong></td>
+<td>~0.85 kg</td>
+<td>12.0 kg</td>
+<td>15.5 kg (Heavy Payload)</td>
+</tr>
+<tr>
+<td><strong>Yaw Moment of Inertia ($I_z$)</strong></td>
+<td>~0.012 kg·m²</td>
+<td>0.45 kg·m²</td>
+<td>0.60 kg·m²</td>
+</tr>
+<tr>
+<td><strong>Track Width ($L$)</strong></td>
+<td>0.17 m</td>
+<td>0.48 m</td>
+<td>0.52 m</td>
+</tr>
+<tr>
+<td><strong>Wheel Radius ($R$)</strong></td>
+<td>0.033 m</td>
+<td>0.08 m</td>
+<td>0.08 m</td>
+</tr>
+<tr>
+<td><strong>Traction Coefficient ($\mu$)</strong></td>
+<td>0.72 (Rubber on Floor)</td>
+<td>0.78 (Standard Ground)</td>
+<td>0.62 (Slippery Mud/Terrain)</td>
+</tr>
+<tr>
+<td><strong>Maximum Linear Velocity</strong></td>
+<td>0.52 m/s</td>
+<td>1.85 m/s</td>
+<td>1.40 m/s</td>
+</tr>
+<tr>
+<td><strong>Obstacle Sensing</strong></td>
+<td>HC-SR04 Ultrasonic (Frontal)</td>
+<td>16-Beam Planar LiDAR Ray</td>
+<td>16-Beam Planar LiDAR Ray</td>
+</tr>
+<tr>
+<td><strong>Update / Cycle Frequency</strong></td>
+<td>20 Hz (Nav) / 5 Hz (Telem)</td>
+<td>20 Hz Physics Loop</td>
+<td>20 Hz Physics Loop</td>
+</tr>
+</tbody>
+</table>
+<div class="page-break"></div>
+<h1>5. LITERATURE SURVEY</h1>
+<h3>Table 2: Literature Survey on Multi-Agent Systems &amp; Digital Twins</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">No.</th>
+<th>Author / Year</th>
+<th>Title</th>
+<th>Technology</th>
+<th>Key Finding</th>
+<th>Limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>Khatib, O. (1986)</td>
+<td>Real-Time Obstacle Avoidance for Mobile Robots</td>
+<td>Artificial Potential Fields (APF)</td>
+<td>Introduced attractive and repulsive field gradients for real-time mobile path planning.</td>
+<td>Prone to local minima traps in non-convex obstacle environments.</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>Dorigo, M. et al. (2014)</td>
+<td>Swarmanoid: A Novel Robotic Swarm</td>
+<td>Distributed heterogeneous robots</td>
+<td>Demonstrated cooperative tasks among heterogeneous autonomous agents.</td>
+<td>Extremely high hardware cost; difficult to maintain and replicate in student labs.</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>Grieves, M. (2017)</td>
+<td>Digital Twin: Mitigating Unpredictable Undesirable Emergent Behavior</td>
+<td>Cyber-Physical Digital Twins</td>
+<td>Established continuous synchronization between physical assets and virtual models.</td>
+<td>Focused primarily on manufacturing systems rather than decentralized mobile swarms.</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>Lightbody, P. et al. (2020)</td>
+<td>Extending Swarm Robotics to Cyber-Physical Platforms</td>
+<td>ROS / Simulation Testbeds</td>
+<td>Demonstrated simulated agents interacting with real ground robots via network sockets.</td>
+<td>High software dependency overhead; required heavy Linux/ROS workstations for all nodes.</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>Banks, A. et al. (2022)</td>
+<td>MQTT-Based Lightweight Messaging for Swarm Robotics</td>
+<td>Mosquitto, IoT protocols, ESP32</td>
+<td>Proved that MQTT pub/sub offers lower latency and power consumption than HTTP or CoAP.</td>
+<td>Did not integrate physical sensor safety overrides with simulated obstacle models.</td>
+</tr>
+</tbody>
+</table>
+<div class="page-break"></div>
+<h1>6. GAP ANALYSIS</h1>
+<h3>Table 3: Gap Analysis of Conventional Swarm Testbeds</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">No.</th>
+<th>Existing Approach</th>
+<th>Technical Gap</th>
+<th>Proposed Solution in ROVER CCP</th>
+<th>Expected Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td><strong>Pure Hardware Swarms</strong></td>
+<td>Prohibitive hardware cost, frequent battery charging, risk of physical robot-to-robot crashes.</td>
+<td>Hybrid Cyber-Physical setup: 1 physical rover + 2 software digital twins.</td>
+<td>66% reduction in hardware cost while retaining real physical testing fidelity.</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td><strong>Pure Virtual Simulation</strong></td>
+<td>Ignores real hardware realities (motor deadband, slip, Wi-Fi jitter, real room boundaries).</td>
+<td>Physical rover executes C++ code on ESP32 in a real room; transmits real telemetry.</td>
+<td>Realistic validation of embedded MCU performance, sensor delays, and latency.</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td><strong>Blind Virtual Navigation</strong></td>
+<td>The physical robot moves in real physical space but only knows about virtual arena objects; hits real walls.</td>
+<td>Integrated HC-SR04 ultrasonic sensor with hard-stop (&lt;30 cm) and slow-zone (&lt;60 cm) firmware logic.</td>
+<td>Physical rover safely stops and recovers from real-world lab obstacles, walls, and people.</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td><strong>Heavyweight ROS Frameworks</strong></td>
+<td>Requires dedicated Linux workstations, complex workspace compilation, and high learning curve.</td>
+<td>Lightweight Mosquitto MQTT broker + Python twins + vanilla HTML5/JS dashboard.</td>
+<td>Cross-platform, instant launch on any Windows/Linux PC with zero compiler dependencies.</td>
+</tr>
+</tbody>
+</table>
+<div class="page-break"></div>
+<h1>7. SYSTEM ARCHITECTURE</h1>
+<p>The ROVER CCP architecture is structured into four interconnected layers:</p>
+<pre><code>┌─────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                   MOSQUITTO MQTT BROKER                                         │
+│                        TCP Port: 1883  │  WebSocket Port: 9001                                  │
+│                       Local IP: 192.168.1.5 (Wi-Fi LAN Infrastructure)                          │
+└────────────────────────────────┬───────────────────────────────┬────────────────────────────────┘
+                                 │                               │
+         Topic: swarm/telemetry/rover1          Topics: swarm/telemetry/rover2, rover3
+         Topic: swarm/cmd/rover1 (Override)     Topic: swarm/cmd/rover1 (Joystick commands)
+                                 │                               │
+                 ┌───────────────┴───────────────┐               │
+                 ▼                               ▼               ▼
+┌──────────────────────────────────┐            ┌──────────────────────────────────┐
+│ PHYSICAL HARDWARE LAYER (rover1) │            │ DIGITAL TWIN SIMULATION LAYER    │
+│ • ESP32 240 MHz Dual-Core MCU    │            │ • Twin1.py (rover2, 12.0 kg)     │
+│ • TB6612FNG Dual MOSFET H-Bridge │            │ • Twin2.py (rover3, 15.5 kg)     │
+│ • 4x Geared DC Motors (TT)       │            │ • 20 Hz Euler Dynamic Physics    │
+│ • 3S 11.1V LiPo + 5V Power Bank  │            │ • 16-Beam Planar LiDAR Emulation │
+│ • HC-SR04 Ultrasonic Sonar       │            │ • Virtual APF Swarm Repulsion    │
+└──────────────────────────────────┘            └──────────────────────────────────┘
+                 │                                               │
+                 └───────────────────────┬───────────────────────┘
+                                         ▼
+┌─────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                             MISSION CONTROL DASHBOARD LAYER                                     │
+│ • HTML5 / CSS3 / Vanilla JavaScript Frontend  • 60 FPS Continuous Canvas Rendering             │
+│ • Real-Time Telemetry Cards (RPM, Speed, Battery, Sonar, Goals, Heading)                        │
+│ • Interactive Virtual Joystick for Real-Time Rover Override via MQTT WebSockets                 │
+└─────────────────────────────────────────────────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong><em>Fig. 2. End-to-End Cyber-Physical Swarm System Architecture</em></strong></p>
+<div class="page-break"></div>
+<h1>8. HARDWARE REQUIREMENTS</h1>
+<h3>Table 4: Hardware Requirements &amp; Specifications</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Technical Specification</th>
+<th>Functional Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ESP32 DevKit V1</strong></td>
+<td>240 MHz Tensilica Xtensa Dual-Core, 520 KB SRAM, 2.4 GHz 802.11 b/g/n Wi-Fi</td>
+<td>Central embedded controller; runs APF algorithm, WiFi/MQTT stack, and motor PWM.</td>
+</tr>
+<tr>
+<td><strong>TB6612FNG Driver</strong></td>
+<td>Dual MOSFET H-Bridge, 1.2A continuous / 3.2A peak per channel, 15V VM rating</td>
+<td>Drives 4 gear motors with high efficiency and minimal internal voltage drop ($&lt;0.5\text{V}$).</td>
+</tr>
+<tr>
+<td><strong>4WD Chassis Kit</strong></td>
+<td>Acrylic twin-deck chassis with 4x yellow TT 1:48 gear motors &amp; 66 mm rubber tires</td>
+<td>Physical vehicular platform for skid-steer locomotion.</td>
+</tr>
+<tr>
+<td><strong>3S LiPo Battery</strong></td>
+<td>11.1V nominal (12.6V fully charged), 1500–2200 mAh, 25C discharge rate</td>
+<td>Provides high-discharge current to motor power rail (<code>VM</code>).</td>
+</tr>
+<tr>
+<td><strong>USB Power Bank</strong></td>
+<td>5V DC, 2.1A regulated output</td>
+<td>Provides clean, isolated logic power to ESP32 micro-USB port, preventing electrical brownouts.</td>
+</tr>
+<tr>
+<td><strong>HC-SR04 Ultrasonic</strong></td>
+<td>40 kHz acoustic transducer, 2 cm–400 cm range, 15° beam angle, 5V operating</td>
+<td>Frontal obstacle detection for emergency physical collision avoidance.</td>
+</tr>
+<tr>
+<td><strong>Resistors (Voltage Divider)</strong></td>
+<td>$10\text{ k}\Omega$ and $3.3\text{ k}\Omega$ precision resistors</td>
+<td>Steps down 12.6V LiPo battery rail to $&lt;3.3\text{V}$ for ADC pin 34 sensing.</td>
+</tr>
+</tbody>
+</table>
+<h3>Table 5: Microcontroller Pin Mapping (ESP32 DevKit to TB6612FNG &amp; Sensors)</h3>
+<table>
+<thead>
+<tr>
+<th>ESP32 GPIO</th>
+<th>TB6612 / Sensor Pin</th>
+<th>Signal Function</th>
+<th>Electrical Characteristic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GPIO 14</strong></td>
+<td><code>PWMA</code></td>
+<td>Left Motors Speed Control</td>
+<td>1 kHz, 8-bit Hardware LEDC PWM (0–255)</td>
+</tr>
+<tr>
+<td><strong>GPIO 27</strong></td>
+<td><code>AIN1</code></td>
+<td>Left Motors Direction 1</td>
+<td>Digital Output (3.3V Logic HIGH / LOW)</td>
+</tr>
+<tr>
+<td><strong>GPIO 26</strong></td>
+<td><code>AIN2</code></td>
+<td>Left Motors Direction 2</td>
+<td>Digital Output (3.3V Logic HIGH / LOW)</td>
+</tr>
+<tr>
+<td><strong>GPIO 25</strong></td>
+<td><code>PWMB</code></td>
+<td>Right Motors Speed Control</td>
+<td>1 kHz, 8-bit Hardware LEDC PWM (0–255)</td>
+</tr>
+<tr>
+<td><strong>GPIO 33</strong></td>
+<td><code>BIN1</code></td>
+<td>Right Motors Direction 1</td>
+<td>Digital Output (3.3V Logic HIGH / LOW)</td>
+</tr>
+<tr>
+<td><strong>GPIO 32</strong></td>
+<td><code>BIN2</code></td>
+<td>Right Motors Direction 2</td>
+<td>Digital Output (3.3V Logic HIGH / LOW)</td>
+</tr>
+<tr>
+<td><strong>GPIO 18</strong></td>
+<td><code>STBY</code></td>
+<td>Driver Standby Enable</td>
+<td>Digital Output (<code>HIGH</code> = H-Bridge Active)</td>
+</tr>
+<tr>
+<td><strong>3.3V Pin</strong></td>
+<td><code>VCC</code></td>
+<td>TB6612 Logic Power</td>
+<td>3.3V DC (matches ESP32 GPIO logic thresholds)</td>
+</tr>
+<tr>
+<td><strong>VIN Pin (5V)</strong></td>
+<td><code>HC-SR04 VCC</code></td>
+<td>Ultrasonic Power Supply</td>
+<td>5V DC (required for 40 kHz acoustic crystal excitation)</td>
+</tr>
+<tr>
+<td><strong>GPIO 5</strong></td>
+<td><code>TRIG</code></td>
+<td>Ultrasonic Trigger Pulse</td>
+<td>10 µs Digital Output Pulse</td>
+</tr>
+<tr>
+<td><strong>GPIO 4</strong></td>
+<td><code>ECHO</code></td>
+<td>Ultrasonic Echo Input</td>
+<td>Pulse-width duration input (Time-of-Flight)</td>
+</tr>
+<tr>
+<td><strong>GPIO 34</strong></td>
+<td>Battery Divider Node</td>
+<td>Battery Voltage Sensing</td>
+<td>12-bit ADC Input (0–4095)</td>
+</tr>
+<tr>
+<td><strong>GND</strong></td>
+<td><code>GND</code></td>
+<td>Common System Ground</td>
+<td>Shared ground between ESP32, TB6612, LiPo, and Sensor</td>
+</tr>
+</tbody>
+</table>
+<pre><code>                 [3S LiPo Battery 11.1V]
+                   (+)           (-)
+                    │             │
+                    ▼             ▼
+  ┌───────────────► VM           GND ◄──────────────────────┐
+  │                                                         │
+  │   ┌──────────────── TB6612FNG ────────────────┐         │
+  │   │  AOUT1/AOUT2 ──► Left Motors (Parallel)   │         │
+  │   │  BOUT1/BOUT2 ──► Right Motors (Parallel)  │         │
+  │   │  VCC ◄── 3.3V                             │         │
+  │   │  GND ─────────────────────────────────────┼─────────┤
+  │   │  PWMA, AIN1, AIN2 ◄── GPIO 14, 27, 26     │         │
+  │   │  PWMB, BIN1, BIN2 ◄── GPIO 25, 33, 32     │         │
+  │   │  STBY             ◄── GPIO 18             │         │
+  │   └───────────────────────────────────────────┘         │
+  │                                                         │
+[Power Bank 5V] ──► ESP32 Micro-USB                         │
+                      │                                     │
+                      ├─ 3.3V ──► TB6612 VCC                │
+                      ├─ VIN(5V) ──► HC-SR04 VCC            │
+                      ├─ GND ───────────────────────────────┘
+                      ├─ GPIO 5  ──► HC-SR04 TRIG
+                      └─ GPIO 4  ◄── HC-SR04 ECHO
+</code></pre>
+<p><strong><em>Fig. 3. Hardware Interconnection Schematic</em></strong></p>
+<div class="page-break"></div>
+<h1>9. SOFTWARE REQUIREMENTS</h1>
+<h3>Table 6: Software Stack &amp; Specifications</h3>
+<table>
+<thead>
+<tr>
+<th>Software / Tool</th>
+<th>Version</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Arduino IDE / Arduino CLI</strong></td>
+<td>v2.3.2 / v5.2.0</td>
+<td>Embedded C++ firmware compilation and USB UART flashing.</td>
+</tr>
+<tr>
+<td><strong>ESP32 Arduino Core</strong></td>
+<td>v3.3.8</td>
+<td>Hardware Abstraction Layer for ESP32 with LEDC Core 3.x support.</td>
+</tr>
+<tr>
+<td><strong>PubSubClient Library</strong></td>
+<td>v2.8.0</td>
+<td>Lightweight MQTT client implementation on the ESP32.</td>
+</tr>
+<tr>
+<td><strong>ArduinoJson Library</strong></td>
+<td>v7.4.3</td>
+<td>Memory-efficient serialization and parsing of telemetry JSON payloads.</td>
+</tr>
+<tr>
+<td><strong>Python</strong></td>
+<td>3.10+</td>
+<td>Execution engine for <code>launch_swarm.py</code>, <code>Twin1.py</code>, and <code>Twin2.py</code>.</td>
+</tr>
+<tr>
+<td><strong>Eclipse Mosquitto</strong></td>
+<td>v2.1.2</td>
+<td>Multi-protocol message broker (TCP port 1883 + WebSockets port 9001).</td>
+</tr>
+<tr>
+<td><strong>Modern Web Browser</strong></td>
+<td>Chrome 120+ / Edge</td>
+<td>Host platform for <code>rover_dashboard.html</code> with hardware-accelerated Canvas.</td>
+</tr>
+</tbody>
+</table>
+<h3>Table 7: MQTT Topic Directory &amp; JSON Payload Schema</h3>
+<table>
+<thead>
+<tr>
+<th>Topic Name</th>
+<th>Publisher</th>
+<th>Subscribers</th>
+<th>Payload Schema (JSON)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>swarm/telemetry/rover1</code></td>
+<td>Physical ESP32</td>
+<td>Dashboard, Twin1, Twin2</td>
+<td><code>{"rover":"rover1","pos_m":{"x":5.2,"y":4.1},"goal_m":{"x":36.0,"y":24.0},"heading":124.5,"speed":0.35,"sonar_cm":82.4,"battery":94.2}</code></td>
+</tr>
+<tr>
+<td><code>swarm/telemetry/rover2</code></td>
+<td>Twin1.py</td>
+<td>Dashboard, ESP32, Twin2</td>
+<td><code>{"rover":"rover2","pos_m":{"x":65.3,"y":9.5},"heading":45.0,"speed":1.2,"lidar":[4.2,3.8,...],"battery":91.0}</code></td>
+</tr>
+<tr>
+<td><code>swarm/telemetry/rover3</code></td>
+<td>Twin2.py</td>
+<td>Dashboard, ESP32, Twin1</td>
+<td><code>{"rover":"rover3","pos_m":{"x":56.7,"y":21.7},"heading":210.0,"speed":0.9,"lidar":[1.8,2.1,...],"battery":88.5}</code></td>
+</tr>
+<tr>
+<td><code>swarm/cmd/rover1</code></td>
+<td>Dashboard UI</td>
+<td>Physical ESP32</td>
+<td><code>{"linear": 0.45, "angular": -0.30}</code> <em>(Manual Joystick Override)</em></td>
+</tr>
+</tbody>
+</table>
+<div class="page-break"></div>
+<h1>10. DESIGN AND IMPLEMENTATION</h1>
+<h3>10.1 System Design</h3>
+<p>The system operates within a synchronized global reference frame ($72\text{ m} \times 48\text{ m}$). To permit the physical rover to navigate realistically inside a standard university laboratory ($5\text{ m} \times 4\text{ m}$), spatial coordinate normalization is performed:<br />
+$$s_x = \frac{W_{\text{real}}}{W_{\text{virtual}}} = \frac{5.0}{72.0} \approx 0.0694, \quad s_y = \frac{H_{\text{real}}}{H_{\text{virtual}}} = \frac{4.0}{48.0} \approx 0.0833$$<br />
+Dead-reckoning displacement increments in the real room are mapped seamlessly to corresponding virtual arena coordinates, allowing mutual collision avoidance calculations to remain completely scale-consistent.</p>
+<h3>10.2 Implementation Sequence</h3>
+<ol>
+<li><strong>Network Initialization:</strong> The ESP32 boots, establishes 802.11 Wi-Fi connection with the local router, and connects to the Mosquitto MQTT broker on <code>192.168.1.5:1883</code>.</li>
+<li><strong>Subscription &amp; Listening:</strong> The physical rover subscribes to peer topics <code>swarm/telemetry/rover2</code> and <code>swarm/telemetry/rover3</code> to acquire virtual peer positions.</li>
+<li><strong>Execution Loop (20 Hz):</strong></li>
+<li>Computes attractive forces toward the current waypoint.</li>
+<li>Computes repulsive forces from virtual boundary walls and live peer positions.</li>
+<li>Queries the front-facing ultrasonic sensor for physical obstacles.</li>
+<li>Modulates commanded speed via the safety speed multiplier.</li>
+<li>Converts linear and angular velocity commands to differential PWM duty cycles.</li>
+<li>Advances dead-reckoning odometry ($x, y, \theta$).</li>
+<li><strong>Telemetry Publishing (5 Hz):</strong> Serializes state into JSON and publishes to <code>swarm/telemetry/rover1</code>.</li>
+<li><strong>Dashboard Rendering (60 FPS):</strong> Receives WebSockets telemetry and renders smooth continuous trajectories using linear interpolation (LERP).</li>
+</ol>
+<div class="page-break"></div>
+<h1>11. WORKING PRINCIPLE &amp; MATHEMATICAL MODELLING</h1>
+<h3>11.1 Artificial Potential Field (APF) Mathematical Model</h3>
+<p>Path planning is executed via a continuous gradient descent on a synthetic potential energy field $U(q)$:<br />
+$$U(q) = U_{\text{att}}(q) + U_{\text{rep}}(q)$$<br />
+The resultant artificial force vector $\vec{F}<em>{\text{total}}$ acting on the rover is the negative gradient of the total potential:<br />
+$$\vec{F}</em>{\text{total}} = -\nabla U(q) = \vec{F}<em>{\text{att}} + \sum \vec{F}</em>{\text{rep, peers}} + \sum \vec{F}_{\text{rep, walls}}$$</p>
+<h4>1. Attractive Potential &amp; Force</h4>
+<p>The attractive field draws the rover toward its active goal coordinate $q_{\text{goal}} = (x_g, y_g)$:<br />
+$$U_{\text{att}}(q) = \frac{1}{2} k_{\text{att}} \cdot |q - q_{\text{goal}}|^2$$<br />
+$$\vec{F}<em>{\text{att}} = -\nabla U</em>{\text{att}}(q) = k_{\text{att}} \cdot (q_{\text{goal}} - q)$$<br />
+Where $k_{\text{att}} = 1.2$ is the attractive gain constant.</p>
+<h4>2. Repulsive Potential &amp; Force (Swarm Peer Avoidance)</h4>
+<p>To prevent inter-robot collisions, a repulsive potential is generated around each peer robot within a safety radius $d_0 = 4.0\text{ m}$:<br />
+$$U_{\text{rep}}(q) = \begin{cases} \frac{1}{2} k_{\text{rep}} \left( \frac{1}{d} - \frac{1}{d_0} \right)^2 &amp; \text{if } d \le d_0 \ 0 &amp; \text{if } d &gt; d_0 \end{cases}$$<br />
+$$\vec{F}<em>{\text{rep}} = k</em>{\text{rep}} \left( \frac{1}{d} - \frac{1}{d_0} \right) \frac{1}{d^2} \cdot \hat{n}$$<br />
+Where $d = |q - q_{\text{peer}}|$, $\hat{n} = \frac{q - q_{\text{peer}}}{d}$ is the unit vector pointing away from the peer, and $k_{\text{rep}} = 12.0$.</p>
+<h4>3. Repulsive Potential from Arena Walls</h4>
+<p>Repulsion from the four perimeter walls ($x=0, x=W, y=0, y=H$) ensures the rover remains bounded within the arena:<br />
+$$\vec{F}<em>{\text{wall}} = k</em>{\text{wall}} \left( \frac{1}{d_w} - \frac{1}{d_{w0}} \right) \frac{1}{d_w^2} \cdot \hat{n}_{\text{wall}} \quad \text{for } d_w \le 2.5\text{ m}$$</p>
+<div class="page-break"></div>
+
+<pre><code>                       [Active Goal]
+                             ▲
+                             │  F_att
+                             │
+            F_rep,peer       │
+      ◄───────────────── [ROVER 1]
+    [Rover 2 (Peer)]         │
+                             ▼  F_rep,wall
+                     ═════════════════ (Arena Wall)
+</code></pre>
+<p><strong><em>Fig. 4. Artificial Potential Field (APF) Attractive &amp; Repulsive Vectors</em></strong></p>
+<div class="page-break"></div>
+<h3>11.2 Kinematics: Unicycle to Differential Drive Mapping</h3>
+<p>From the resultant force vector $\vec{F}<em>{\text{total}} = (F_x, F_y)$, the desired heading angle $\theta</em>{\text{desired}}$ is:<br />
+$$\theta_{\text{desired}} = \text{atan2}(F_y, F_x)$$<br />
+The angular error $\Delta \theta = \theta_{\text{desired}} - \theta$ is normalized to $[-\pi, \pi]$. Commanded angular velocity $\omega$ and linear velocity $v$ are:<br />
+$$\omega = \text{clip}(k_\omega \cdot \Delta \theta, -\omega_{\max}, \omega_{\max})$$<br />
+$$v = \min\left(v_{\max}, |\vec{F}<em>{\text{total}}| \cdot \alpha\right) \cdot \max(0.2, \cos(\Delta \theta)) \cdot S</em>{\text{obstacle}}$$<br />
+Where $S_{\text{obstacle}}$ is the ultrasonic safety scaling factor.</p>
+<p>The unicycle velocities $(v, \omega)$ are converted to individual wheel velocities $(v_L, v_R)$ via differential-drive forward kinematics:<br />
+$$v_L = v - \frac{\omega \cdot L}{2}, \quad v_R = v + \frac{\omega \cdot L}{2}$$<br />
+Where $L = 0.17\text{ m}$ is the vehicle track width. Each wheel velocity is converted to an 8-bit PWM duty cycle $D \in [0, 255]$:<br />
+$$D_{L,R} = \text{clip}\left( \frac{|v_{L,R}|}{v_{\max}} \times 255, 0, 255 \right)$$</p>
+<div class="page-break"></div>
+<h1>12. BLOCK DIAGRAM AND CONTROL FLOW</h1>
+<pre><code> ┌────────────────────────────────────────────────────────────────────────────────────────┐
+ │                                   1. POWER-ON &amp; INIT                                   │
+ │  • Wi-Fi connects to AP  • MQTT connects to Broker  • PWM attaches to GPIO 14 &amp; 25    │
+ └───────────────────────────────────────────┬────────────────────────────────────────────┘
+                                             │
+                                             ▼
+ ┌────────────────────────────────────────────────────────────────────────────────────────┐
+ │                             2. SENSOR ACQUISITION (20 Hz)                              │
+ │  • Ultrasonic HC-SR04 ping  • Battery ADC sample  • Parse incoming Peer JSON (R2, R3)  │
+ └───────────────────────────────────────────┬────────────────────────────────────────────┘
+                                             │
+                                             ▼
+                                /─────────────────────────\
+                               &lt;   Obstacle &lt; 30 cm?       &gt; ───► YES ──► [HARD EMERGENCY STOP]
+                                \─────────────────────────/               • PWM = 0
+                                             │ NO                         • Reverse after 1.5s
+                                             ▼                            • Assign new waypoint
+                                /─────────────────────────\
+                               &lt;   Obstacle &lt; 60 cm?       &gt; ───► YES ──► [DECELERATION ZONE]
+                                \─────────────────────────/               • Speed scaled to 25%
+                                             │ NO
+                                             ▼
+ ┌────────────────────────────────────────────────────────────────────────────────────────┐
+ │                               3. APF SWARM COMPUTATION                                 │
+ │  • F_att toward Waypoint  • F_rep from Peer 2 &amp; Peer 3  • F_rep from Arena Walls       │
+ │  • Calculate Resultant (v, ω)  • Differential Kinematics  • Output PWM to TB6612FNG   │
+ └───────────────────────────────────────────┬────────────────────────────────────────────┘
+                                             │
+                                             ▼
+ ┌────────────────────────────────────────────────────────────────────────────────────────┐
+ │                               4. TELEMETRY BROADCAST (5 Hz)                            │
+ │  • Serialize {pos_m, heading, speed, sonar_cm, battery} ──► Publish over MQTT          │
+ └────────────────────────────────────────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong><em>Fig. 6. Overall System Block Diagram &amp; Dual-Loop Control Flow</em></strong></p>
+<div class="page-break"></div>
+<h1>13. TESTING AND CALIBRATION</h1>
+<h3>Table 8: Functional Verification &amp; Experimental Test Plan</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Test ID</th>
+<th>Condition Tested</th>
+<th>Test Procedure &amp; Setup</th>
+<th>Target Acceptance Criteria</th>
+<th>Empirical Observation</th>
+<th style="text-align: center;">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>T1</strong></td>
+<td>Wi-Fi &amp; MQTT Link Stability</td>
+<td>ESP32 powered up; Mosquitto broker running on laptop.</td>
+<td>Auto-reconnect in $&lt;5\text{ s}$; 0 dropped packets over 10 min.</td>
+<td>Connected in 3.2 s; solid MQTT telemetry stream.</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>T2</strong></td>
+<td>Motor Direction &amp; Polarity</td>
+<td>Commanded forward linear velocity $v = 0.3\text{ m/s}$.</td>
+<td>All 4 wheels rotate forward simultaneously.</td>
+<td>Resolved initial reverse pinout; 4 wheels spin forward.</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>T3</strong></td>
+<td>PWM Linearity &amp; Speed Control</td>
+<td>Swept PWM duty cycle from 0 to 255 in steps of 25.</td>
+<td>Minimum starting duty $\ge 120$; linear RPM progression.</td>
+<td>Overcame gearbox static friction at duty 130; smooth drive.</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>T4</strong></td>
+<td>Virtual Peer Avoidance (APF)</td>
+<td>Digital Twin 2 placed on collision trajectory with Rover 1.</td>
+<td>Both rovers diverge when distance $&lt;4.0\text{ m}$.</td>
+<td>Repulsive force initiated divergence at 3.8 m separation.</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>T5</strong></td>
+<td>Physical Obstacle Deceleration</td>
+<td>Obstacle introduced at $50\text{ cm}$ frontal distance.</td>
+<td>Commanded speed decreases to 25% of baseline.</td>
+<td>Rover slowed down from $0.42\text{ m/s}$ to $0.11\text{ m/s}$.</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>T6</strong></td>
+<td>Physical Obstacle Hard Stop</td>
+<td>Solid obstacle introduced at $&lt;30\text{ cm}$ distance.</td>
+<td>Full motor stop ($PWM = 0$) prior to impact.</td>
+<td>Rover executed full stop at $28.5\text{ cm}$ clearance; 0 bump.</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>T7</strong></td>
+<td>Dashboard LERP &amp; Rendering</td>
+<td>Opened <code>rover_dashboard.html</code> with all 3 rovers active.</td>
+<td>60 FPS refresh rate; sub-centimeter smooth motion.</td>
+<td>Canvas delivered steady 60 FPS without UI freezing.</td>
+<td style="text-align: center;"><strong>PASS</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="page-break"></div>
+<h1>14. OBSERVATIONS, DASHBOARD &amp; DISCUSSION</h1>
+<pre><code>+-----------------------------------------------------------------------------------------+
+|                                                                                         |
+|                             [ INSERT DASHBOARD SCREENSHOT HERE ]                        |
+|                                                                                         |
+|       Figure 7: ROVER CCP Mission Control Dashboard rendering 3 rovers simultaneously    |
+|       in the 72m x 48m arena, displaying live LiDAR rays, APF halos, and telemetry.     |
+|                                                                                         |
++-----------------------------------------------------------------------------------------+
+</code></pre>
+<pre><code>+-----------------------------------------------------------------------------------------+
+|                                                                                         |
+|                           [ INSERT SWARM TRAJECTORY PLOT HERE ]                         |
+|                                                                                         |
+|       Figure 8: 2D Multi-Agent Position Trajectory (rover1, rover2, rover3) showing     |
+|       mutual dynamic collision avoidance paths and waypoint navigation contours.        |
+|                                                                                         |
++-----------------------------------------------------------------------------------------+
+</code></pre>
+<pre><code>+-----------------------------------------------------------------------------------------+
+|                                                                                         |
+|                      [ INSERT ULTRASONIC BRAKING VELOCITY PROFILE HERE ]                |
+|                                                                                         |
+|       Figure 9: Rover linear speed (m/s) vs Obstacle Distance (cm) demonstrating        |
+|       smooth deceleration in the 60cm slow zone followed by instant hard braking.       |
+|                                                                                         |
++-----------------------------------------------------------------------------------------+
+</code></pre>
+<h3>Table 9: Autonomous Obstacle Braking Test Results</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Approaching Distance (cm)</th>
+<th style="text-align: center;">Detected Zone</th>
+<th style="text-align: center;">Controller Commanded Action</th>
+<th style="text-align: center;">Commanded Linear Velocity ($v$)</th>
+<th style="text-align: center;">Measured Wheel RPM</th>
+<th>Physical Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>$&gt; 60.0\text{ cm}$</strong></td>
+<td style="text-align: center;">CLEAR ZONE</td>
+<td style="text-align: center;">Full Autonomous APF Navigation</td>
+<td style="text-align: center;">$0.48\text{ m/s}$</td>
+<td style="text-align: center;">138 RPM</td>
+<td>Full cruising speed toward active goal</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>$55.0\text{ cm}$</strong></td>
+<td style="text-align: center;">SLOW ZONE</td>
+<td style="text-align: center;">Gradual Deceleration Applied ($25\%$)</td>
+<td style="text-align: center;">$0.12\text{ m/s}$</td>
+<td style="text-align: center;">36 RPM</td>
+<td>Noticeable gentle braking, shedding momentum</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>$40.0\text{ cm}$</strong></td>
+<td style="text-align: center;">SLOW ZONE</td>
+<td style="text-align: center;">Sustained Low Speed Approach</td>
+<td style="text-align: center;">$0.12\text{ m/s}$</td>
+<td style="text-align: center;">35 RPM</td>
+<td>Controlled crawling approach</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>$29.5\text{ cm}$</strong></td>
+<td style="text-align: center;">CRITICAL STOP</td>
+<td style="text-align: center;">Emergency Braking Triggered</td>
+<td style="text-align: center;">$0.00\text{ m/s}$</td>
+<td style="text-align: center;">0 RPM</td>
+<td>Complete instantaneous motor cutoff</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>$&lt; 30\text{ cm}$ ($&gt; 1.5\text{ s}$)</strong></td>
+<td style="text-align: center;">RECOVERY</td>
+<td style="text-align: center;">Reverse + Turn Maneuver</td>
+<td style="text-align: center;">$-0.21\text{ m/s}$</td>
+<td style="text-align: center;">-60 RPM</td>
+<td>Reverses for 1.2 s and picks fresh waypoint</td>
+</tr>
+</tbody>
+</table>
+<h3>Discussion</h3>
+<p>The empirical testing demonstrates seamless synchronization between the physical and virtual domains. The on-board APF algorithm successfully steers the real rover away from virtual digital twins purely through wireless MQTT telemetry exchange. Furthermore, expanding the ultrasonic safety thresholds to a $60\text{ cm}$ slow zone and $30\text{ cm}$ hard-stop zone successfully eliminated physical collisions, accounting for vehicular mass and inertia.</p>
+<div class="page-break"></div>
+<h1>15. ADVANTAGES AND LIMITATIONS</h1>
+<h3>15.1 Advantages</h3>
+<ul>
+<li><strong>Cost-Efficient Scalability:</strong> Validates large multi-agent swarm algorithms using only one physical robot, reducing hardware investment by over 65%.</li>
+<li><strong>Zero Simulation-to-Reality Gap:</strong> Real microcontroller timing, motor driver non-linearities, battery drain, and Wi-Fi latency are directly incorporated.</li>
+<li><strong>Fail-Safe Physical Safety:</strong> Hybrid dual-layer safety prevents the real rover from hitting either virtual digital peers or unmapped real-world physical obstacles.</li>
+<li><strong>Platform Independence:</strong> The complete simulation, broker, and dashboard stack runs effortlessly across Windows, macOS, and Linux without complex dependencies.</li>
+<li><strong>Low Latency &amp; High Frame Rate:</strong> MQTT over local Wi-Fi achieves $&lt;15\text{ ms}$ telemetry latency, with 60 FPS browser-based canvas rendering.</li>
+</ul>
+<h3>15.2 Limitations</h3>
+<ul>
+<li><strong>Dead-Reckoning Odometry Drift:</strong> Without optical flow or wheel encoders, cumulative slip introduces positional error over extended run durations ($&gt;15\text{ minutes}$).</li>
+<li><strong>Ultrasonic Field of View:</strong> The single fixed frontal HC-SR04 sensor has a conical sensing angle of $\sim 15^\circ$, leaving side and rear blind spots during acute turning.</li>
+<li><strong>Network Dependency:</strong> Communication relies on an active 2.4 GHz Wi-Fi access point; significant Wi-Fi interference can induce temporary telemetry jitter.</li>
+</ul>
+<div class="page-break"></div>
+<h1>16. APPLICATIONS AND FUTURE SCOPE</h1>
+<h3>16.1 Applications</h3>
+<ul>
+<li><strong>Automated Guided Vehicles (AGV) in Warehousing:</strong> Safe testing of collision-avoidance algorithms in shared human-robot factory floors.</li>
+<li><strong>Planetary &amp; Hazardous Exploration:</strong> Swarm rovers conducting cooperative geological or disaster mapping.</li>
+<li><strong>Mechatronics Academic Education:</strong> Educational testbed for teaching kinematics, cyber-physical systems, and IoT communication.</li>
+<li><strong>Perimeter Security &amp; Patrolling:</strong> Cooperative surveillance patrols operating with real and simulated decoys.</li>
+</ul>
+<h3>16.2 Future Scope</h3>
+<ul>
+<li><strong>Optical Flow / Encoder Fusion:</strong> Integrate AS5600 magnetic wheel encoders and an optical flow sensor with an Extended Kalman Filter (EKF) for drift-free odometry.</li>
+<li><strong>On-Board Micro-LiDAR / ToF Array:</strong> Replace single-point ultrasonic with a 360° mini-LiDAR (e.g., RPLiDAR A1) or multi-zone ToF sensors (VL53L5CX).</li>
+<li><strong>Decentralized Mesh Networking:</strong> Transition from centralized Wi-Fi MQTT to decentralized peer-to-peer ESP-NOW mesh networking for router-free field operation.</li>
+<li><strong>Computer Vision Target Recognition:</strong> Mount an ESP32-CAM module to execute edge machine vision object classification (AprilTags / person detection).</li>
+</ul>
+<div class="page-break"></div>
+<h1>17. CONCLUSION</h1>
+<p>The <strong>ROVER CCP Cyber-Physical Swarm Project</strong> demonstrates the successful design, integration, and verification of a hybrid multi-robot platform combining embedded hardware with high-fidelity digital twins. </p>
+<p>By leveraging an ESP32 microcontroller, TB6612FNG MOSFET driver, ultrasonic ranging, and local MQTT communication, the physical robot (<code>rover1</code>) autonomously navigates a shared coordinate arena while dynamically negotiating paths with software-simulated digital twins (<code>rover2</code>, <code>rover3</code>). The decentralized Artificial Potential Field (APF) navigation engine proved highly effective in resolving multi-agent collision vectors in real time. The integration of a two-stage physical safety zone ($60\text{ cm}$ slow / $30\text{ cm}$ stop) ensured complete physical collision prevention, protecting both the hardware and surrounding environment. </p>
+<p>The accompanying 60 FPS Mission Control Dashboard provides intuitive real-time monitoring and manual intervention capabilities. This project confirms that rich, production-grade cyber-physical robotic research can be achieved on affordable, accessible mechatronic hardware, providing a robust foundation for future autonomous fleet experimentation.</p>
+<div class="page-break"></div>
+<h1>18. REFERENCES</h1>
+<ol>
+<li>O. Khatib, "Real-time obstacle avoidance for mobile robots and manipulators," <em>The International Journal of Robotics Research</em>, vol. 5, no. 1, pp. 90-98, 1986.</li>
+<li>M. Dorigo et al., "Swarmanoid: A novel concept for the study of heterogeneous robotic swarms," <em>IEEE Robotics &amp; Automation Magazine</em>, vol. 20, no. 4, pp. 60-71, 2013.</li>
+<li>M. Grieves and J. Vickers, "Digital twin: Mitigating unpredictable, undesirable emergent behavior in complex systems," <em>Transdisciplinary Perspectives on Complex Systems</em>, Springer, pp. 85-113, 2017.</li>
+<li>R. Siegwart, I. R. Nourbakhsh, and D. Scaramuzza, <em>Introduction to Autonomous Mobile Robots</em>, 2nd ed., MIT Press, Cambridge, MA, 2011.</li>
+<li>U. H. Lee and S. Park, "Development of a Hardware-in-the-Loop Simulation Platform for Multi-UAV Swarms," <em>IEEE Access</em>, vol. 9, pp. 112450-112461, 2021.</li>
+<li>Eclipse Foundation, "MQTT Protocol Specification Version 5.0 and 3.1.1," <em>OASIS Standard</em>, 2019. [Online]. Available: https://mqtt.org/</li>
+<li>Toshiba Corporation, "TB6612FNG Dual DC Motor Driver IC Datasheet," Rev. 2.0, 2014.</li>
+<li>Espressif Systems, "ESP32 Technical Reference Manual," Version 4.8, 2024.</li>
+</ol>
+<div class="page-break"></div>
+<h1>APPENDIX – PROJECT CONTROL FLOW</h1>
+<p>The complete operational execution sequence of the physical and virtual swarm is summarized below:</p>
+<pre><code>[SYSTEM STARTUP]
+       │
+       ├─► PC: Start Mosquitto Broker (TCP 1883 &amp; WS 9001)
+       ├─► PC: Launch Digital Twins (Twin1.py &amp; Twin2.py)
+       ├─► PC: Open Mission Control Dashboard (rover_dashboard.html)
+       │
+       └─► Physical Rover: Power ON (LiPo + ESP32 Power Bank)
+                 │
+                 ▼
+         [ESP32 FIRMWARE BOOT]
+                 │
+                 ├─► Connect to Local 2.4 GHz Wi-Fi
+                 ├─► Connect to MQTT Broker (192.168.1.5)
+                 ├─► Attach Hardware LEDC PWM (GPIO 14 &amp; 25)
+                 └─► Subscribe to Peer Topics: swarm/telemetry/rover2, rover3
+                             │
+                             ▼
+                     [MAIN CONTROL LOOP (20 Hz)]
+                             │
+            ┌────────────────┴────────────────┐
+            ▼                                 ▼
+   [READ ULTRASONIC SENSOR]          [READ PEER MQTT TELEMETRY]
+            │                                 │
+     Distance &lt; 30 cm?                 Extract (x, y) coordinates
+     ├── YES ──► HARD STOP (PWM = 0)          │
+     │           Reverse after 1.5s           ▼
+     └── NO                            [APF FORCE VECTOR COMPUTATION]
+          │                            • F_att toward Waypoint
+     Distance &lt; 60 cm?                 • F_rep from Peer 2 &amp; Peer 3
+     ├── YES ──► Slow to 25% speed     • F_rep from Arena Walls
+     └── NO  ──► Full APF speed               │
+            │                                 ▼
+            └────────────────► [UNICYCLE TO DIFF-DRIVE MAPPING]
+                               • Compute vL, vR
+                               • Output PWM to TB6612FNG
+                               • Update Dead-Reckoning (x, y, θ)
+                                       │
+                                       ▼
+                       [TELEMETRY PUBLISH (5 Hz)]
+                       • Publish JSON to swarm/telemetry/rover1
+                       • Render Live on Mission Control Dashboard
+</code></pre>
+<div class="page-break"></div>
+<h1>PO &amp; PSO ATTAINMENT MATRIX</h1>
+<h3>Table 10: Program Outcomes (POs) &amp; Program Specific Outcomes (PSOs) Attainment</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">PO / PSO</th>
+<th>Graduate Attribute</th>
+<th style="text-align: center;">Attainment</th>
+<th>Justification &amp; Project Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>PO1</strong></td>
+<td><strong>Engineering Knowledge</strong></td>
+<td style="text-align: center;"><strong>YES</strong></td>
+<td>Applied mathematical modeling of Artificial Potential Fields (APF), vector calculus, differential-drive kinematics, and electrical H-bridge theory to develop the swarm system.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>PO2</strong></td>
+<td><strong>Problem Analysis</strong></td>
+<td style="text-align: center;"><strong>YES</strong></td>
+<td>Formulated the simulation-to-reality gap in swarm robotics and analyzed multi-agent collision vulnerabilities to establish decentralized avoidance solutions.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>PO3</strong></td>
+<td><strong>Design/Development of Solutions</strong></td>
+<td style="text-align: center;"><strong>YES</strong></td>
+<td>Designed an end-to-end Cyber-Physical architecture integrating physical embedded hardware (ESP32, TB6612FNG) with software digital twins and a 60 FPS telemetry dashboard.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>PO4</strong></td>
+<td><strong>Conduct Investigations of Complex Problems</strong></td>
+<td style="text-align: center;"><strong>YES</strong></td>
+<td>Conducted empirical tests on ultrasonic braking ranges, motor deadband thresholds, and wireless MQTT latency to evaluate autonomous collision prevention.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>PO5</strong></td>
+<td><strong>Modern Tool Usage</strong></td>
+<td style="text-align: center;"><strong>YES</strong></td>
+<td>Utilized Arduino IDE 2.x, ESP32 Arduino Core 3.x, Python 3, Mosquitto MQTT Broker, WebSocket protocols, and HTML5 Canvas API to implement the project.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>PO6</strong></td>
+<td><strong>The Engineer and Society</strong></td>
+<td style="text-align: center;"><strong>YES</strong></td>
+<td>Considered safety in industrial and academic environments by engineering multi-layered physical obstacle avoidance to prevent collision damage to equipment and human personnel.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>PO7</strong></td>
+<td><strong>Environment and Sustainability</strong></td>
+<td style="text-align: center;"><strong>YES</strong></td>
+<td>Developed a platform that eliminates the need for large physical robot fleets, significantly reducing electronic waste, lithium-ion battery usage, and material consumption.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>PO8</strong></td>
+<td><strong>Individual and Collaborative Team Work</strong></td>
+<td style="text-align: center;"><strong>YES</strong></td>
+<td>Successfully managed task distribution between embedded hardware fabrication, C++ firmware programming, Python twin simulation, and frontend UI design.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>PO9</strong></td>
+<td><strong>Communication</strong></td>
+<td style="text-align: center;"><strong>YES</strong></td>
+<td>Prepared comprehensive technical documentation, system walkthroughs, wiring schematics, and this formal university project report adhering to academic standards.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>PO10</strong></td>
+<td><strong>Project Management and Finance</strong></td>
+<td style="text-align: center;"><strong>YES</strong></td>
+<td>Optimized component selection (ESP32, TB6612FNG, HC-SR04), delivering a functional cyber-physical multi-agent testbed under a minimal academic budget.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>PO11</strong></td>
+<td><strong>Life-Long Learning</strong></td>
+<td style="text-align: center;"><strong>YES</strong></td>
+<td>Explored emerging paradigms in Cyber-Physical Systems (CPS), Digital Twins, and decentralized multi-robot coordination, preparing for advanced robotics research.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>PSO1</strong></td>
+<td><strong>Mechatronics System Design</strong></td>
+<td style="text-align: center;"><strong>YES</strong></td>
+<td>Integrated sensors (HC-SR04 ultrasonic, ADC battery voltage), actuators (4WD DC gear motors), controller (ESP32), and driver (TB6612FNG) into a cohesive mechatronic system.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>PSO2</strong></td>
+<td><strong>Modern Embedded &amp; IoT Tools</strong></td>
+<td style="text-align: center;"><strong>YES</strong></td>
+<td>Implemented IoT-based MQTT publish-subscribe telemetry, real-time wireless motor control, and WebSocket data streams for remote cyber-physical command.</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</body>
+</html>

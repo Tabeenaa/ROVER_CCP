@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+venv/
+.venv/
+env/
+
+# ROS 2 Colcon build artifacts
+ros2_rover_ws/build/
+ros2_rover_ws/install/
+ros2_rover_ws/log/
+
+# Large binary documents & raw telemetry logs
+*.pptx
+*.docx
+*.csv
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

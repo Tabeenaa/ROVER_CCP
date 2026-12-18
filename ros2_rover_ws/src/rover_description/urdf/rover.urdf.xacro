@@ -1,0 +1,300 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="rover">
+
+  <!-- ================================================================
+       ROVER CCP — Differential-Drive Swarm Rover
+       Compatible with: ROS 2 Humble + Gazebo Classic 11
+       ================================================================ -->
+
+  <!-- Arguments passed from launch file -->
+  <xacro:arg name="rover_name"    default="rover1"/>
+  <xacro:arg name="chassis_r"     default="0.85"/>
+  <xacro:arg name="chassis_g"     default="0.33"/>
+  <xacro:arg name="chassis_b"     default="0.10"/>
+
+  <!-- ── Dimensions ─────────────────────────────────────────── -->
+  <xacro:property name="PI"             value="3.14159265"/>
+  <xacro:property name="chassis_len"    value="0.55"/>
+  <xacro:property name="chassis_w"      value="0.38"/>
+  <xacro:property name="chassis_h"      value="0.20"/>
+  <xacro:property name="chassis_mass"   value="14.0"/>
+
+  <xacro:property name="wheel_r"        value="0.070"/>
+  <xacro:property name="wheel_w"        value="0.055"/>
+  <xacro:property name="wheel_mass"     value="1.5"/>
+  <xacro:property name="wheel_sep"      value="0.40"/>
+
+  <!-- ── Colour (passed via xacro:arg) ─────────────────────── -->
+  <xacro:property name="cr" value="$(arg chassis_r)"/>
+  <xacro:property name="cg" value="$(arg chassis_g)"/>
+  <xacro:property name="cb" value="$(arg chassis_b)"/>
+
+  <!-- ════════════════════════════════════════════════════════
+       LINKS
+       ════════════════════════════════════════════════════════ -->
+
+  <!-- Base footprint (ground reference) -->
+  <link name="base_footprint"/>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child  link="base_link"/>
+    <origin xyz="0 0 ${wheel_r}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ── Chassis ───────────────────────────────────────────── -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 ${chassis_h/2}" rpy="0 0 0"/>
+      <geometry><box size="${chassis_len} ${chassis_w} ${chassis_h}"/></geometry>
+      <material name="chassis_col">
+        <color rgba="${cr} ${cg} ${cb} 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${chassis_h/2}" rpy="0 0 0"/>
+      <geometry><box size="${chassis_len} ${chassis_w} ${chassis_h}"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 ${chassis_h/2}" rpy="0 0 0"/>
+      <mass value="${chassis_mass}"/>
+      <inertia
+        ixx="${chassis_mass*(chassis_w*chassis_w + chassis_h*chassis_h)/12}"
+        ixy="0" ixz="0"
+        iyy="${chassis_mass*(chassis_len*chassis_len + chassis_h*chassis_h)/12}"
+        iyz="0"
+        izz="${chassis_mass*(chassis_len*chassis_len + chassis_w*chassis_w)/12}"/>
+    </inertial>
+  </link>
+
+  <!-- ── Wheel macro ───────────────────────────────────────── -->
+  <xacro:macro name="wheel" params="name side sign">
+    <joint name="${name}_joint" type="continuous">
+      <parent link="base_link"/>
+      <child  link="${name}"/>
+      <origin xyz="0 ${sign * wheel_sep/2} 0" rpy="${-PI/2} 0 0"/>
+      <axis xyz="0 0 1"/>
+      <dynamics damping="0.05" friction="0.1"/>
+    </joint>
+    <link name="${name}">
+      <visual>
+        <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+        <material name="tyre">
+          <color rgba="0.08 0.08 0.08 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="${wheel_mass}"/>
+        <inertia
+          ixx="${wheel_mass*(3*wheel_r*wheel_r + wheel_w*wheel_w)/12}"
+          ixy="0" ixz="0"
+          iyy="${wheel_mass*(3*wheel_r*wheel_r + wheel_w*wheel_w)/12}"
+          iyz="0"
+          izz="${wheel_mass*wheel_r*wheel_r/2}"/>
+      </inertial>
+    </link>
+    <!-- Wheel Gazebo friction/material -->
+    <gazebo reference="${name}">
+      <mu1>1.5</mu1>
+      <mu2>1.5</mu2>
+      <kp>1e6</kp>
+      <kd>100</kd>
+      <material>Gazebo/FlatBlack</material>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:wheel name="left_wheel"  side="left"  sign="1"/>
+  <xacro:wheel name="right_wheel" side="right" sign="-1"/>
+
+  <!-- ── Caster macro ──────────────────────────────────────── -->
+  <xacro:macro name="caster" params="name x_sign">
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child  link="${name}"/>
+      <origin xyz="${x_sign * chassis_len*0.38} 0 ${-wheel_r*0.25}" rpy="0 0 0"/>
+    </joint>
+    <link name="${name}">
+      <visual>
+        <geometry><sphere radius="${wheel_r*0.55}"/></geometry>
+        <material name="caster_mat"><color rgba="0.55 0.55 0.55 1.0"/></material>
+      </visual>
+      <collision>
+        <geometry><sphere radius="${wheel_r*0.55}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.4"/>
+        <inertia ixx="3e-4" ixy="0" ixz="0" iyy="3e-4" iyz="0" izz="3e-4"/>
+      </inertial>
+    </link>
+    <gazebo reference="${name}">
+      <mu1>0.005</mu1>
+      <mu2>0.005</mu2>
+      <material>Gazebo/Grey</material>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:caster name="front_caster" x_sign="1"/>
+  <xacro:caster name="rear_caster"  x_sign="-1"/>
+
+  <!-- ── LiDAR mount ───────────────────────────────────────── -->
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="lidar_link"/>
+    <origin xyz="0.05 0 ${chassis_h + 0.045}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="lidar_link">
+    <visual>
+      <geometry><cylinder radius="0.04" length="0.04"/></geometry>
+      <material name="lidar_col"><color rgba="0.05 0.45 0.95 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.04" length="0.04"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.2"/>
+      <inertia ixx="8e-5" ixy="0" ixz="0" iyy="8e-5" iyz="0" izz="8e-5"/>
+    </inertial>
+  </link>
+
+  <!-- ── Camera mount ──────────────────────────────────────── -->
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="camera_link"/>
+    <origin xyz="${chassis_len*0.48} 0 ${chassis_h*0.75}" rpy="0 0.20 0"/>
+  </joint>
+
+  <link name="camera_link">
+    <visual>
+      <geometry><box size="0.04 0.08 0.04"/></geometry>
+      <material name="cam_col"><color rgba="0.1 0.1 0.1 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="0.04 0.08 0.04"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="3e-5" ixy="0" ixz="0" iyy="3e-5" iyz="0" izz="3e-5"/>
+    </inertial>
+  </link>
+
+  <!-- ── Antenna (visual flair) ────────────────────────────── -->
+  <joint name="antenna_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="antenna_link"/>
+    <origin xyz="-0.18 0.10 ${chassis_h}" rpy="0 0 0"/>
+  </joint>
+  <link name="antenna_link">
+    <visual>
+      <origin xyz="0 0 0.075" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.007" length="0.15"/></geometry>
+      <material name="ant_col"><color rgba="0.9 0.9 0.9 1.0"/></material>
+    </visual>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/>
+    </inertial>
+  </link>
+
+  <!-- ════════════════════════════════════════════════════════
+       GAZEBO PLUGINS
+       ════════════════════════════════════════════════════════ -->
+
+  <!-- Chassis colour via Gazebo material -->
+  <gazebo reference="base_link">
+    <material>Gazebo/Orange</material>
+    <selfCollide>false</selfCollide>
+  </gazebo>
+
+  <!-- Differential Drive Controller -->
+  <gazebo>
+    <plugin name="diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <ros>
+        <namespace>$(arg rover_name)</namespace>
+      </ros>
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>${wheel_sep}</wheel_separation>
+      <wheel_diameter>${wheel_r * 2}</wheel_diameter>
+      <max_wheel_torque>30.0</max_wheel_torque>
+      <max_wheel_acceleration>4.0</max_wheel_acceleration>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <publish_wheel_tf>false</publish_wheel_tf>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <update_rate>50</update_rate>
+    </plugin>
+  </gazebo>
+
+  <!-- 360° LiDAR (16-beam) -->
+  <gazebo reference="lidar_link">
+    <sensor type="ray" name="lidar_sensor">
+      <pose>0 0 0 0 0 0</pose>
+      <visualize>true</visualize>
+      <update_rate>15</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.14159</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.12</min>
+          <max>15.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </ray>
+      <plugin name="gazebo_ros_lidar" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>$(arg rover_name)</namespace>
+          <remapping>~/out:=scan</remapping>
+        </ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>lidar_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- RGB Camera -->
+  <gazebo reference="camera_link">
+    <sensor type="camera" name="front_camera">
+      <update_rate>15</update_rate>
+      <camera name="front">
+        <horizontal_fov>1.3962634</horizontal_fov>
+        <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+        <clip><near>0.02</near><far>300</far></clip>
+        <noise><type>gaussian</type><mean>0.0</mean><stddev>0.007</stddev></noise>
+      </camera>
+      <plugin name="camera_plugin" filename="libgazebo_ros_camera.so">
+        <ros><namespace>$(arg rover_name)</namespace></ros>
+        <camera_name>front_camera</camera_name>
+        <frame_name>camera_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- IMU -->
+  <gazebo reference="base_link">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <plugin filename="libgazebo_ros_imu_sensor.so" name="imu_plugin">
+        <ros><namespace>$(arg rover_name)</namespace></ros>
+        <initial_orientation_as_reference>false</initial_orientation_as_reference>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+</robot>
